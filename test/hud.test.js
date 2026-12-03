@@ -299,7 +299,13 @@ SPDX-License-Identifier: Apache-2.0
         near(gapBetween(bar, counter), PART_GAP, PX, "the bar and the counter: as near as the gap, not nearer");
         const timer = ui.hud.timer({ label: "TIME" });
         assert(scaleOf(cornerOf(timer)) < barScale, "a part in the middle of the line: smaller again");
-        assert(gapBetween(bar, timer) >= PART_GAP - PX, "the bar and the timer do not meet: " + gapBetween(bar, timer));
+        const sizesOf = function () {
+            return [bar, timer, counter].map(function (part) {
+                const edges = edgesOf(ui, part);
+                return "x " + edges.left.toFixed(2) + " w " + edges.width.toFixed(2) + " offsetW " + part.box.elem.offsetWidth + " s " + scaleOf(cornerOf(part));
+            }).join("; ");
+        };
+        assert(gapBetween(bar, timer) >= PART_GAP - PX, "the bar and the timer do not meet: " + gapBetween(bar, timer) + " (" + sizesOf() + ")");
         assert(gapBetween(timer, counter) >= PART_GAP - PX, "the timer and the counter do not meet: " + gapBetween(timer, counter));
         const ring = ui.hud.ring({ corner: "bottom-right" });
         equal(scaleOf(cornerOf(ring)), GameUI.MAX_UI_FACTOR, "another line: its own factor");

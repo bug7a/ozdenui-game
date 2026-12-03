@@ -215,7 +215,7 @@ const shortUrl = function (url, baseUrl) {
 
 const runPage = async function (browser, baseUrl, pagePath) {
     const startedAt = Date.now();
-    const page = await browser.newPage();
+    const page = await openPage(browser);
     const problems = [];
     page.on("pageerror", function (error) { problems.push("page error: " + error.message); });
     page.on("response", function (response) {
@@ -288,6 +288,14 @@ const WAIT_FOR_MS = 10000;
 const WAIT_FOR_POLL_MS = 50;
 const KEY_HOLD_MS = 30;
 // WHY software WebGL: the same pictures on every machine, and a CI without a GPU (three.js, PixiJS)
+// WHY: a machine may ask for reduced motion (the runners of GitHub on Windows and macOS do): the tests are written for
+// the default of a player, and the tests of reduced motion give their own matchMedia
+const openPage = async function (opener) {
+    const page = await opener.newPage();
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
+    return page;
+};
+
 const EXAMPLE_CHROME_ARGS = ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"];
 // WHY: messages of the browser's GPU process, not of the page (a software GL tells that a picture read its pixels;
 // on Windows, ANGLE's SwiftShader warns about a blit of Phaser 4 that a real GPU draws without a word)
@@ -463,7 +471,7 @@ const runPlay = async function (browser, serverUrl, folder, name) {
         return finish();
     }
     const context = await browser.createBrowserContext();
-    const page = await context.newPage();
+    const page = await openPage(context);
     const exampleUrl = serverUrl + "examples/" + encodeURIComponent(name) + "/index.html";
     const h = makeHelpers(page, name, exampleUrl, serverUrl, record);
     page.on("console", function (message) {
@@ -585,7 +593,7 @@ const runDocPage = async function (browser, serverUrl, html) {
     const pageUrl = serverUrl + DOC_PAGE_PATH;
     const context = await browser.createBrowserContext();
     try {
-        const page = await context.newPage();
+        const page = await openPage(context);
         page.on("console", function (message) {
             const type = message.type();
             if (type !== "error" && type !== "warn" && type !== "warning") return;

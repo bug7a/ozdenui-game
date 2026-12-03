@@ -253,7 +253,8 @@ GameUI.extend(function (ui, core) {
         const rowCap = rowFactorOf(corner.place.row, room, sizes);
         const heightCap = (room.height * HEIGHT_SHARE) / size.height;
         const capped = Math.min(wanted, rowCap, heightCap);
-        return Math.round(Math.max(1, capped) * FACTOR_DIGITS) / FACTOR_DIGITS;
+        // WHY floor: a cap rounded up made the parts of a line a little wider than their room
+        return Math.floor(Math.max(1, capped) * FACTOR_DIGITS) / FACTOR_DIGITS;
     };
 
     const paintCornerScale = function (corner, factor) {

@@ -697,13 +697,20 @@ SPDX-License-Identifier: Apache-2.0
 
     test("hud.notice: the corner option moves it; the same notice again stays with no write", async function () {
         const ui = attachLayer();
+        // WHY until: the notice rises into its place; a slow machine (the macOS runner of CI) is still in the rise
+        const untilNear = async function (read, expected) {
+            const lastAt = performance.now() + NOTICE_FADE_MS + 1500;
+            while (Math.abs(read() - expected) > PX && performance.now() < lastAt) await wait(50);
+        };
         ui.hud.notice("Left", { corner: "bottom-left" });
         const pill = noticeOf(ui);
         await wait(NOTICE_FADE_MS + 50);
+        await untilNear(function () { return edgesOf(ui, pill).bottom; }, MARGIN);
         near(edgesOf(ui, pill).left, MARGIN, PX, "bottom-left");
         near(edgesOf(ui, pill).bottom, MARGIN, PX, "bottom-left (bottom)");
         ui.hud.notice("Hull low!", { tone: "bad" });
         await wait(NOTICE_FADE_MS + 50);
+        await untilNear(function () { return edgesOf(ui, noticeOf(ui)).top; }, MARGIN);
         near(edgesOf(ui, noticeOf(ui)).top, MARGIN, PX, "back to the top corner");
         const writes = mutationsOf(ui, function () {
             for (let i = 0; i < 60; i++) ui.hud.notice("Hull low!", { tone: "bad" });

@@ -20,8 +20,8 @@ Every ```js block parses as the body of an async function (an import line is lef
 THE EXAMPLES (group examples): every play check test/examples/<name>.js (it exports async play(page, h); a file
 whose name starts with "_" is a helper, not a play) runs against examples/<name>/index.html over the server, in a
 fresh browser context (its own localStorage), 1280 x 720, the fake gamepad installed before the scripts of the page.
-A play file without its example fails; an example without a play is only noted. On CI a failed play runs once more
-(a NOTE says so: playAgainOnCi). The play fails on a thrown error,
+A play file without its example fails; an example without a play is only noted. On CI a failed play, test page or
+node check runs once more (a NOTE says so: playAgainOnCi). The play fails on a thrown error,
 and on a console error or warning or an uncaught error of the page that it did not allow (h.allowConsole).
 Chrome gets EXAMPLE_CHROME_ARGS (software WebGL) and the chromeArgs a play file exports. The helpers h:
     h.name, h.url (the address of the example), h.server (the address of the package)
@@ -506,18 +506,29 @@ const runPlay = async function (browser, serverUrl, folder, name) {
     return finish();
 };
 
-// On CI (the CI variable of GitHub Actions) a play that failed runs once more, in a fresh context, and the note says so.
-// WHY: a runner of CI is a small machine with a software GPU: the plays (a player's presses at a game's speed) failed
-// there now and then at a step of timing, each time another (Windows: 1 run of 8 after the fixes of 2026-12-03); a fault
-// of the layer fails twice. Never on a computer of a developer: there every failure counts.
-const playAgainOnCi = async function (first, playAgain) {
-    const isFailed = first.failed.length > 0 || first.problems.length > 0;
-    if (!isFailed || !process.env.CI) return first;
-    const second = await playAgain();
-    const isSecondOk = second.failed.length === 0 && second.problems.length === 0;
-    const what = first.failed.map(function (item) { return item.error; }).concat(first.problems).join(" | ").slice(0, 300);
-    console.log("NOTE  " + first.name + ": failed once on CI, " + (isSecondOk ? "passed" : "failed again") + " on the second try (the first: " + what + ")");
+// On CI (the CI variable of GitHub Actions) a test page, a node check or a play that failed runs once more (a fresh
+// page), and a NOTE says so. WHY: a runner of CI is a small machine with a software GPU: of 1283 tests one of timing
+// failed there now and then (a held pad direction, the wheel, a press of a play), each run another, never on a
+// developer's computer (2026-12-03, after the fixes of that day); a fault of the layer fails twice. Never off CI: there
+// every failure counts.
+const isFailedResult = function (result) {
+    return result.failed.length > 0 || result.problems.length > 0;
+};
+
+const noteSecondTry = function (first, second) {
+    const what = first.failed.map(function (item) { return item.error || item.name; }).concat(first.problems).join(" | ").slice(0, 300);
+    console.log("NOTE  " + first.name + ": failed once on CI, " + (isFailedResult(second) ? "failed again" : "passed") + " on the second try (the first: " + what + ")");
     return second;
+};
+
+const playAgainOnCi = async function (first, playAgain) {
+    if (!isFailedResult(first) || !process.env.CI) return first;
+    return noteSecondTry(first, await playAgain());
+};
+
+const againOnCiNow = function (first, runAgain) {
+    if (!isFailedResult(first) || !process.env.CI) return first;
+    return noteSecondTry(first, runAgain());
 };
 
 const runPlays = async function (serverUrl, folder, isHeadful, results) {
@@ -707,7 +718,11 @@ const main = async function () {
     const docGroups = [];
     options.groups.forEach(function (name) {
         const group = GROUPS[name];
-        if (group.node) results.push(runNodeCheck(group.node));
+        if (group.node) {
+            // WHY no await needed: a node check runs synchronously (spawnSync)
+            const first = runNodeCheck(group.node);
+            results.push(againOnCiNow(first, function () { return runNodeCheck(group.node); }));
+        }
         if (group.pages) pageGroups.push(...group.pages);
         if (group.plays) playFolders.push(path.join(ROOT, group.plays));
         if (group.docs) docGroups.push(group);
@@ -722,7 +737,8 @@ const main = async function () {
             if (pageGroups.length) browser = await launchChrome(options.isHeadful);
             for (const pagePath of pageGroups) {
                 run.note();
-                const result = await runPage(browser, server.url, pagePath);
+                let result = await runPage(browser, server.url, pagePath);
+                result = await playAgainOnCi(result, function () { return runPage(browser, server.url, pagePath); });
                 results.push(result);
                 allOk = printResult(result) && allOk;
             }

@@ -1,0 +1,12 @@
+The copy of the kit in this folder. Never edit it: ./update-kit.sh --commit <commit> makes it again.
+repository: js-components
+commit: b6334972ad7d4cbdeb16a4ae000496a367fc94ec
+date: 2026-11-20T19:09:29+03:00
+basic.js: v26.11.10
+files (git blob, path):
+261e9ec13ba2db958af85a64c0ec39f50e264675 basic/basic.js
+27d0ab938346217e1e99336423d1d95a0e20a219 basic/basic.css
+e08ebae5e4c830ba45fde50424fb60236f7e23f6 comp/smart-button.js
+f2330811f4c7c2e51fb5934c39b9345cc431e458 comp/slider.js
+b34b17c62e8aee9192ee46995ce9a22fc70f1236 comp/toggle.js
+f81184c7105c9785564cc9c713dea4d88b6e7c89 basic/LICENSE

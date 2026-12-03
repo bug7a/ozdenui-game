@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <title>OzdenUI Game – The Handbook</title>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn OzdenUI Game step by step: the first layer, screens, settings, the HUD, dialogue, every input, looks, engines and a screen of your own. Ten short chapters for people who make web games in JavaScript.">
+    <meta name="keywords" content="OzdenUI Game, game UI, gamepad menu, pause menu, HUD, dialogue box, web game, Phaser, PixiJS, three.js, canvas, handbook, tutorial">
+    <meta name="author" content="Buğra Özden">
+    <meta name="theme-color" content="#070B14">
+
+    <meta name="robots" content="index, follow, max-image-preview:large">
+
+    <!-- LANGUAGES AND SEO: The same page in English and in Turkish (?lang=tr; the default one has no ?lang).
+         canonical, hreflang, og:url and og:image come only from js/site.js, with CONFIG.siteURL (js/config.js): the
+         canonical is different for each language. While siteURL is "" (the site has no address yet) there are none.
+         When it is given, write og:url and og:image here too (link previews do not run JavaScript).
+         The <noscript> part and the JSON-LD are made from js/config.js (the chapters) and js/texts.js: keep them the
+         same when they change. -->
+
+    <!-- SOCIAL (link preview) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="OzdenUI Game">
+    <meta property="og:title" content="OzdenUI Game – The Handbook">
+    <meta property="og:description" content="Learn OzdenUI Game step by step: the first layer, screens, settings, the HUD, dialogue, every input, looks, engines and a screen of your own. Ten short chapters for people who make web games in JavaScript.">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="tr_TR">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- STRUCTURED DATA (schema.org) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Book",
+        "name": "OzdenUI Game – The Handbook",
+        "description": "Learn OzdenUI Game step by step: the first layer, screens, settings, the HUD, dialogue, every input, looks, engines and a screen of your own. Ten short chapters for people who make web games in JavaScript.",
+        "inLanguage": [
+            "en",
+            "tr"
+        ],
+        "isAccessibleForFree": true,
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "about": {
+            "@type": "SoftwareSourceCode",
+            "name": "OzdenUI Game",
+            "programmingLanguage": "JavaScript",
+            "runtimePlatform": "Web browser"
+        },
+        "hasPart": [
+            { "@type": "Chapter", "name": "Introduction", "position": 1 },
+            { "@type": "Chapter", "name": "The first layer", "position": 2 },
+            { "@type": "Chapter", "name": "Screens", "position": 3 },
+            { "@type": "Chapter", "name": "Settings", "position": 4 },
+            { "@type": "Chapter", "name": "The HUD", "position": 5 },
+            { "@type": "Chapter", "name": "Dialogue", "position": 6 },
+            { "@type": "Chapter", "name": "Every input", "position": 7 },
+            { "@type": "Chapter", "name": "Looks", "position": 8 },
+            { "@type": "Chapter", "name": "Engines", "position": 9 },
+            { "@type": "Chapter", "name": "A screen of your own", "position": 10 },
+            { "@type": "Chapter", "name": "Going further", "position": 11 }
+        ],
+        "author": {
+            "@type": "Person",
+            "name": "Buğra Özden",
+            "url": "https://bug7a.github.io/",
+            "sameAs": [
+                "https://github.com/bug7a/",
+                "https://www.linkedin.com/in/bugra-ozden/"
+            ]
+        }
+    }
+    </script>
+
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"><!-- The wood sorrel of the logo of OzdenUI GAME -->
+
+    <!-- LIBRARY FILES (the basic folder of the repository; _make-standalone.sh makes a copy that works alone) -->
+    <link rel="preload" href="../basic/font/open-sans/OpenSans-Regular.ttf" as="font" crossorigin="anonymous">
+    <link rel="preload" href="../basic/font/open-sans/OpenSans-Bold.ttf" as="font" crossorigin="anonymous">
+    <link rel="stylesheet" type="text/css" href="../basic/basic.min.css">
+    <script src="../basic/basic.min.js" type="text/javascript" charset="utf-8"></script>
+    <script src="../basic/scroll-bar.min.js" type="text/javascript" charset="utf-8"></script>
+
+    <!-- COMPONENT FILES -->
+    <script src="../comp/components.min.js" type="text/javascript" charset="utf-8"></script>
+
+    <!-- SITE FILES (code-highlight.js is the one of the main page of the site: JavaScript, HTML, CSS) -->
+    <script src="../js/code-highlight.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/config.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/texts.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/theme.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/markdown.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/code-block.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/doc-view.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/layout.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/site.js" type="text/javascript" charset="utf-8"></script>
+
+    <!--
+
+    /* Bismillah */
+
+    OzdenUI Game Handbook Website - v26.11
+    - The handbook of OzdenUI Game as a web page: the Markdown chapters of ozdenui-game/handbook (english/,
+      turkce/: copies made by ../tools/update-handbook.sh), drawn with basic.js in the dark look of the site, with a
+      menu, a search, "On this page" and two languages. A chapter whose file is not there yet is shown as a short
+      "not here yet" page.
+    - Texts: js/texts.js  |  Chapters and settings: js/config.js  |  Colors: js/theme.js
+    - The flow of the page: js/site.js -> start()
+    - The chapters are read with fetch: open the folder with a web server (VS Code Live Server).
+
+    Started Date: November 2026
+    Webpage: https://bug7a.github.io/ozdenui-game/
+
+    Copyright 2020-2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+    Licensed under the Apache License, Version 2.0
+    SPDX-License-Identifier: Apache-2.0
+
+    -->
+
+    <style>
+
+        /* The text shown when JavaScript is off */
+        .noscript-box {
+            position: absolute;
+            left: 0px;
+            top: 0px;
+            height: 100%;
+            overflow: auto; /* WHY: basic.css turns off the scrolling of <body>. */
+            width: 100%;
+            padding: 40px 20px;
+            box-sizing: border-box;
+            font-family: opensans;
+            font-size: 16px;
+            line-height: 1.6;
+            color: rgba(232, 238, 245, 0.9);
+            background: #0B101A;
+            text-align: center;
+        }
+
+        .noscript-box a {
+            color: #F1C74A;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <noscript>
+        <div class="noscript-box">
+            <div style="max-width: 760px; margin: 0 auto; text-align: left;">
+                <p><a href="turkce/README.md" hreflang="tr" lang="tr">Türkçe</a> · <a href="../">OzdenUI Game</a></p>
+                <h1>OzdenUI Game – The Handbook</h1>
+                <p>Menus, pause, settings, a HUD and dialogue boxes over the canvas of your web game, for a mouse, touch, a keyboard and a gamepad. Ten short chapters for people who make web games in JavaScript and have never used basic.js. The chapters are Markdown files: they open in the browser as text.</p>
+                <h2>Start here</h2>
+                <ul>
+                    <li><a href="english/README.md">Introduction</a></li>
+                </ul>
+                <h2>The basics</h2>
+                <ul>
+                    <li><a href="english/01-first-layer.md">1. The first layer</a></li>
+                    <li><a href="english/02-screens.md">2. Screens</a></li>
+                    <li><a href="english/03-settings.md">3. Settings</a></li>
+                </ul>
+                <h2>During play</h2>
+                <ul>
+                    <li><a href="english/04-hud.md">4. The HUD</a></li>
+                    <li><a href="english/05-dialogue.md">5. Dialogue</a></li>
+                    <li><a href="english/06-input.md">6. Every input</a></li>
+                </ul>
+                <h2>Your game</h2>
+                <ul>
+                    <li><a href="english/07-looks.md">7. Looks</a></li>
+                    <li><a href="english/08-engines.md">8. Engines</a></li>
+                    <li><a href="english/09-your-own-screen.md">9. A screen of your own</a></li>
+                </ul>
+                <h2>Further</h2>
+                <ul>
+                    <li><a href="english/10-going-further.md">10. Going further</a></li>
+                </ul>
+                <p>The same chapters in Turkish: <a href="turkce/README.md" hreflang="tr" lang="tr">turkce/</a>. The main page: <a href="../">OzdenUI Game</a>.</p>
+            </div>
+        </div>
+    </noscript>
+
+</body>
+
+</html>

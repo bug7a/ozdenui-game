@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The pages of the site in both languages (?lang=tr), kept in the source: _make-repo.sh publishes it in docs/ with the site. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    <url>
+        <loc>https://bug7a.github.io/ozdenui-game/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <xhtml:link rel="alternate" hreflang="en" href="https://bug7a.github.io/ozdenui-game/"/>
+        <xhtml:link rel="alternate" hreflang="tr" href="https://bug7a.github.io/ozdenui-game/?lang=tr"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://bug7a.github.io/ozdenui-game/"/>
+    </url>
+    <url>
+        <loc>https://bug7a.github.io/ozdenui-game/?lang=tr</loc>
+        <lastmod>2026-12-02</lastmod>
+        <xhtml:link rel="alternate" hreflang="en" href="https://bug7a.github.io/ozdenui-game/"/>
+        <xhtml:link rel="alternate" hreflang="tr" href="https://bug7a.github.io/ozdenui-game/?lang=tr"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://bug7a.github.io/ozdenui-game/"/>
+    </url>
+    <url>
+        <loc>https://bug7a.github.io/ozdenui-game/handbook/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <xhtml:link rel="alternate" hreflang="en" href="https://bug7a.github.io/ozdenui-game/handbook/"/>
+        <xhtml:link rel="alternate" hreflang="tr" href="https://bug7a.github.io/ozdenui-game/handbook/?lang=tr"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://bug7a.github.io/ozdenui-game/handbook/"/>
+    </url>
+    <url>
+        <loc>https://bug7a.github.io/ozdenui-game/handbook/?lang=tr</loc>
+        <lastmod>2026-12-02</lastmod>
+        <xhtml:link rel="alternate" hreflang="en" href="https://bug7a.github.io/ozdenui-game/handbook/"/>
+        <xhtml:link rel="alternate" hreflang="tr" href="https://bug7a.github.io/ozdenui-game/handbook/?lang=tr"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://bug7a.github.io/ozdenui-game/handbook/"/>
+    </url>
+</urlset>

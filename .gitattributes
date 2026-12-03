@@ -1,0 +1,15 @@
+# WHY: tools/build.js --check compares dist/ with what kit/ and src/ make; with the line ends of Windows a checkout
+#      there would differ, and the CI would fail on Windows only. Every text file is LF on every system.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.mp3 binary
+*.ogg binary
+*.wav binary
+*.tgz binary

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OzdenUI Game: hygiene</title>
+    <link rel="icon" href="data:,">
+
+    <script>
+
+        /* Bismillah */
+
+        /*
+
+        hygiene.html - OzdenUI Game v0.1 (the bundle never breaks the page of the game)
+
+        A game with globals named like the ones of basic.js (start, loop, random, Box, Button, storage, clock) loads
+        the bundle, then declares more of them (Label, Input, page, that). The bundle must define only GameUI, never
+        call start() or loop() of the game, give every global back as it was, and change no style or class of <html>
+        and <body>; then the layer must work (a menu of a SmartButton, a Slider and a Toggle, moved with the keys).
+
+        Started Date: November 2026
+        Webpage: https://bug7a.github.io/ozdenui-game/
+
+        Copyright 2020-2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+        Licensed under the Apache License, Version 2.0
+        SPDX-License-Identifier: Apache-2.0
+
+        */
+
+        // THE GAME, BEFORE THE BUNDLE (WHY const for the names of the test: a const is not a property of window)
+        const HYGIENE = { startCalls: 0, loopCalls: 0, printed: [] };
+        function start() { HYGIENE.startCalls++; }
+        function loop() { HYGIENE.loopCalls++; }
+        var random = () => 4;
+        function Box(x) { this.x = x; }
+        var Button = "game";
+        var storage = "game";
+        var clock = "game";
+        const NAMES_BEFORE = Object.getOwnPropertyNames(window);
+        const HTML_BEFORE = { htmlClass: document.documentElement.className, htmlStyle: document.documentElement.getAttribute("style") };
+
+        // What the bundle prints while it loads (nothing)
+        const NATIVE_CONSOLE = { log: console.log, info: console.info, warn: console.warn, error: console.error };
+        Object.keys(NATIVE_CONSOLE).forEach(function (type) {
+            console[type] = function () {
+                HYGIENE.printed.push(type + ": " + Array.from(arguments).join(" "));
+                NATIVE_CONSOLE[type].apply(console, arguments);
+            };
+        });
+    </script>
+
+    <script src="../dist/game-ui.js"></script>
+
+    <script>
+        // THE GAME, AFTER THE BUNDLE
+        const NAMES_AFTER_BUNDLE = Object.getOwnPropertyNames(window);
+        Object.assign(console, NATIVE_CONSOLE);
+        class Label {}
+        const Input = 7;
+        let page = "game";
+        let that = "game";
+    </script>
+
+    <style>
+        #game { position: absolute; left: 200px; top: 60px; width: 640px; height: 360px; }
+        #words { position: absolute; left: 200px; top: 440px; width: 640px; height: 40px; margin: 0; }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="game" width="1280" height="720"></canvas>
+    <p id="words">The page of the game, under the layer: it must still take its clicks.</p>
+
+    <script>
+        const BODY_BEFORE = { bodyClass: document.body.className, bodyStyle: document.body.getAttribute("style") };
+    </script>
+
+    <script src="harness.js"></script>
+
+    <script>
+        (function () {
+
+            const LOOP_WAIT_MS = 2500; // WHY: basic.js calls loop() every 1000 ms on its own pages
+            const kit = GameUI.kit;
+
+            // WHY: the browser of the tests (puppeteer) adds bindings of its own to window; they are not the bundle's
+            const TEST_BROWSER_NAMES = /^(puppeteer_|__puppeteer|__ariaQuerySelector)/;
+
+            const newWindowNames = function () {
+                return Object.getOwnPropertyNames(window).filter(function (name) {
+                    return !NAMES_BEFORE.includes(name) && !TEST_BROWSER_NAMES.test(name);
+                });
+            };
+
+            const checkPageUntouched = function (when) {
+                const body = getComputedStyle(document.body);
+                equal(body.margin, "8px", when + ": the margin of body");
+                equal(body.overflow, "visible", when + ": the overflow of body");
+                equal(document.body.className, BODY_BEFORE.bodyClass, when + ": the classes of <body>");
+                equal(document.body.getAttribute("style"), BODY_BEFORE.bodyStyle, when + ": the style attribute of <body>");
+                equal(document.documentElement.className, HTML_BEFORE.htmlClass, when + ": the classes of <html>");
+                equal(document.documentElement.getAttribute("style"), HTML_BEFORE.htmlStyle, when + ": the style attribute of <html>");
+            };
+
+            const centerOf = function (element) {
+                const rect = element.getBoundingClientRect();
+                return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+            };
+
+            test("the bundle defines only GameUI on window and prints nothing when it loads", function () {
+                deepEqual(NAMES_AFTER_BUNDLE.filter(function (name) { return !NAMES_BEFORE.includes(name); }), ["GameUI"], "the new names on window");
+                deepEqual(HYGIENE.printed, [], "what the console printed");
+            });
+
+            test("the globals of the game are as they were", function () {
+                equal(random(), 4, "random()");
+                equal(new Box(3).x, 3, "new Box(3).x");
+                equal(Button, "game", "Button");
+                equal(storage, "game", "storage");
+                equal(clock, "game", "clock");
+                assert(typeof Label === "function" && /^class Label/.test(String(Label)), "Label is the class of the game");
+                equal(Input, 7, "Input");
+                equal(page, "game", "page");
+                equal(that, "game", "that");
+                equal(window.random(), 4, "window.random()");
+                equal(window.Box, Box, "window.Box");
+            });
+
+            test("before attach the bundle covers nothing of the page (basic.js has started)", function () {
+                assert(kit.basic.isReady, "basic.js was started at the load event");
+                equal(document.elementFromPoint(centerOf(document.getElementById("words")).x, centerOf(document.getElementById("words")).y), document.getElementById("words"), "the words of the page take the pointer");
+                const canvas = document.getElementById("game");
+                equal(document.elementFromPoint(centerOf(canvas).x, centerOf(canvas).y), canvas, "the canvas takes the pointer");
+                checkPageUntouched("before attach");
+            });
+
+            test("the layer works: a menu of a SmartButton, a Slider and a Toggle, moved with the keys", async function () {
+                const canvas = document.getElementById("game");
+                const ui = GameUI.attach(canvas, { width: 1280, height: 720 });
+                let plays = 0;
+                ui.screen("menu", function () {
+                    kit.VGroup(0, 0, "100%", "100%", { align: "center center", gap: 18, clipContent: 0 });
+                        kit.SmartButton({ width: 320, styleName: "ozdenDark", labelText: "Play", onClick: function () { plays++; } });
+                        kit.Slider({ width: 320, styleName: "roundDark", value: 50, ariaLabel: "Music" });
+                        kit.Toggle({ styleName: "dark", value: 1, aria: { label: "Effects" } });
+                    kit.endGroup();
+                });
+                ui.open("menu");
+                equal(focused(), "Play", "the focus starts on the button");
+                await wait(GameUI.PRESS_GUARD_MS + 30); // WHY: a new screen ignores presses for a moment
+                key("Enter");
+                equal(plays, 1, "Enter pressed the SmartButton");
+                key("ArrowDown");
+                equal(document.activeElement.getAttribute("role"), "slider", "down: the Slider");
+                key("ArrowDown");
+                equal(document.activeElement.getAttribute("role"), "switch", "down: the Toggle");
+                key("ArrowUp");
+                key("ArrowUp");
+                equal(focused(), "Play", "up, up: the button again");
+                equal(gameKeys.down, 0, "the game got no key while the menu was open");
+                checkPageUntouched("with the menu open");
+                key("Escape");
+                assert(!ui.isOpen(), "Escape closed the menu");
+                click({ x: centerOf(canvas).x, y: centerOf(canvas).y });
+                equal(canvas.hits.click, 1, "a click on an empty place of the layer reached the canvas");
+                const words = document.getElementById("words");
+                equal(document.elementFromPoint(centerOf(words).x, centerOf(words).y), words, "the words of the page still take the pointer");
+                checkPageUntouched("after the menu closed");
+            });
+
+            test("start() and loop() of the game are never called; window and the page stay as they were", async function () {
+                await wait(LOOP_WAIT_MS);
+                equal(HYGIENE.startCalls, 0, "calls of start()");
+                equal(HYGIENE.loopCalls, 0, "calls of loop()");
+                deepEqual(newWindowNames(), ["GameUI"], "the new names on window after the layer ran");
+                equal(random(), 4, "random() of the game");
+                checkPageUntouched("at the end");
+            });
+
+        })();
+
+        runTests();
+    </script>
+
+</body>
+
+</html>

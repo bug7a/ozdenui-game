@@ -1,0 +1,48 @@
+# Every push and pull request: dist/ must be what kit/ and src/ make, then every test (real pages in a hidden Chrome),
+# on Linux, Windows and macOS. A failed run keeps the pictures of its tests (_screens/) as an artifact.
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ["20", "22"]  # the build, the tests and bin/ run on Node; the bundle itself runs in the browser
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: Chrome for the tests
+        id: chrome
+        uses: browser-actions/setup-chrome@v2
+      - name: The path of that Chrome for the tests (CHROME_PATH)
+        shell: bash
+        env:
+          INSTALLED_CHROME: ${{ steps.chrome.outputs.chrome-path }}
+        run: echo "CHROME_PATH=$INSTALLED_CHROME" >> "$GITHUB_ENV"
+      - name: Install
+        run: npm ci
+      - name: dist/ is up to date with kit/ and src/
+        run: node tools/build.js --check
+      - name: The tests
+        run: npm test
+      - name: The pictures of the tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screens-${{ matrix.os }}-node${{ matrix.node }}
+          path: _screens
+          if-no-files-found: ignore

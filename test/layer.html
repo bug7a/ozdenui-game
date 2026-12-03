@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OzdenUI Game: game-ui-layer.js on a basic.js page</title>
+    <link rel="icon" href="data:,">
+
+    <script>
+
+        /* Bismillah */
+
+        /*
+
+        layer.html - OzdenUI Game v0.1 (the tests of dist/game-ui-layer.js on a page made with basic.js)
+
+        The page loads basic.js, basic.css and the components of the kit itself (kit/), then game-ui-layer.js, and
+        attaches in its start() (basic.js calls it at the "load" event). The smoke tests of the core (core.test.js)
+        run here too: they take the objects from GameUI.kit, which is the page's own basic.js in this file.
+
+        Started Date: November 2026
+        Webpage: https://bug7a.github.io/ozdenui-game/
+
+        Copyright 2020-2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+        Licensed under the Apache License, Version 2.0
+        SPDX-License-Identifier: Apache-2.0
+
+        */
+
+    </script>
+
+    <link rel="stylesheet" type="text/css" href="../kit/basic/basic.css">
+    <script src="../kit/basic/basic.js"></script>
+    <script src="../kit/comp/smart-button.js"></script>
+    <script src="../kit/comp/slider.js"></script>
+    <script src="../kit/comp/toggle.js"></script>
+    <script src="../dist/game-ui-layer.js"></script>
+
+    <style>
+        #game { position: absolute; left: 40px; top: 30px; width: 960px; height: 540px; background: #1B2330; }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="game" width="1280" height="720"></canvas>
+
+    <script src="harness.js"></script>
+
+    <script>
+        // THE GAME MADE WITH BASIC.JS: it attaches in start()
+        const LAYER_PAGE = { ui: null, error: null };
+
+        const start = function () {
+            try {
+                LAYER_PAGE.ui = GameUI.attach(document.getElementById("game"), { width: 1280, height: 720 });
+            } catch (error) {
+                LAYER_PAGE.error = error;
+            }
+        };
+
+        test("game-ui-layer.js: attach inside start() of a basic.js page", function () {
+            equal(LAYER_PAGE.error, null, "attach in start() did not throw");
+            const ui = LAYER_PAGE.ui;
+            equal(GameUI.bundled, false, "GameUI.bundled");
+            equal(GameUI.kit.Box, Box, "GameUI.kit.Box is the Box of the page");
+            equal(GameUI.kit.SmartButton, SmartButton, "GameUI.kit.SmartButton is the SmartButton of the page");
+            equal(ui.layer.elem.parentElement, document.body, "the layer is a child of body");
+            assert(!page.mainBox.elem.classList.contains("game-ui-root"), "the main box of the page has no class of the layer");
+            const adopted = Array.from(document.adoptedStyleSheets).map(function (sheet) {
+                return Array.from(sheet.cssRules).map(function (rule) { return rule.cssText; }).join("\n");
+            }).join("\n");
+            assert(adopted.includes("game-ui-focused"), "the CSS of the layer is adopted");
+            assert(!adopted.includes(".game-ui-root .basic_box"), "no copy of basic.css (the page has its own)");
+            equal(ui.scale(), 0.75, "ui.scale()");
+            (ui.detach || ui.destroy).call(ui);
+        });
+    </script>
+
+    <!-- THE TEST FILES THAT DO NOT NEED THE BUNDLE -->
+    <script src="core.test.js"></script>
+    <script src="screens.test.js"></script>
+    <script src="settings.test.js"></script>
+    <script src="hud.test.js"></script>
+    <script src="dialogue.test.js"></script>
+
+    <script>
+        runTests();
+    </script>
+
+</body>
+
+</html>

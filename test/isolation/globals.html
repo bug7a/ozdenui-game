@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OzdenUI Game: globals of every kind</title>
+    <link rel="icon" href="data:,">
+
+    <script>
+
+        /* Bismillah */
+
+        /*
+
+        globals.html - OzdenUI Game v0.1 (globals of every kind, named like the names of basic.js, around the bundle)
+
+        Before the bundle: var, let, const, function, class, a property that can not be changed, a getter, a getter
+        with a setter, a frozen object, and a Tooltip, a Dialog, a page and a that of the page. After it: more of them.
+        The bundle loads without an error, defines only GameUI, leaves every one as it was (never calls a setter),
+        and the layer works without them. WHY: the kit wrote its names on window and gave them back after; a property
+        the page could not let it write made the bundle throw at load.
+
+        Started Date: December 2026
+        Webpage: https://bug7a.github.io/ozdenui-game/
+
+        Copyright 2020-2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+        Licensed under the Apache License, Version 2.0
+        SPDX-License-Identifier: Apache-2.0
+
+        */
+
+    // BEFORE THE BUNDLE: every kind of global, named like the names the kit gives to window
+    const G = { setterCalls: 0, tooltipCalls: 0, dialogCalls: 0, loadError: null };
+    window.addEventListener("error", function (event) { G.loadError = G.loadError || event.message; });
+    var random = function () { return 4; };                       // var (non-configurable, writable)
+    let HGroup = "let-game";                                       // let (no window property)
+    const VGroup = "const-game";                                   // const
+    function println() { return "function-game"; }                // function
+    class Label { constructor() { this.game = 1; } }               // class
+    Object.defineProperty(window, "date", { value: 1, configurable: false });                       // non-configurable, not a kit name
+    Object.defineProperty(window, "Input", { value: "fixed", configurable: false, writable: false, enumerable: true }); // non-configurable kit name
+    Object.defineProperty(window, "Icon", { get: function () { return "getter-game"; }, configurable: true });          // a getter
+    Object.defineProperty(window, "Alpha", { get: function () { return "gs-game"; }, set: function () { G.setterCalls++; }, configurable: true }); // getter + setter
+    Object.defineProperty(window, "Black", { get: function () { return "fixed-getter"; }, configurable: false });       // a non-configurable getter
+    var basic = Object.freeze({ game: true });                     // a frozen object named basic
+    var startBox = Object.freeze(function () { return "frozen-fn"; });
+    // the names the kit keeps to itself
+    var Tooltip = { show: function () { G.tooltipCalls++; } };
+    function Dialog() { G.dialogCalls++; }
+    Dialog.confirm = function () { G.dialogCalls++; };
+    var page = "page-game";
+    var that = "that-game";
+    const DESCRIPTORS_BEFORE = {};
+    ["random", "println", "date", "Input", "Icon", "Alpha", "Black", "basic", "startBox", "Tooltip", "Dialog", "page", "that"].forEach(function (name) {
+        DESCRIPTORS_BEFORE[name] = Object.getOwnPropertyDescriptor(window, name);
+    });
+    const NAMES_BEFORE = Object.getOwnPropertyNames(window);
+</script>
+<script src="../../dist/game-ui.js"></script>
+<script>
+    G.namesAfterBundle = Object.getOwnPropertyNames(window);
+    G.loadErrorAtBundle = G.loadError;
+</script>
+<script>
+    // AFTER THE BUNDLE
+    let Box = "let-after";
+    const endGroup = "const-after";
+    class Button {}
+    var createIn = "var-after";
+    Object.defineProperty(window, "White", { value: "fixed-after", configurable: false, writable: false });
+    Object.defineProperty(window, "SmartButton", { get: function () { throw new Error("no SmartButton of the page"); }, configurable: false });
+</script>
+</head>
+<body>
+<canvas id="game" width="1280" height="720" style="position:absolute;left:100px;top:40px;width:640px;height:360px"></canvas>
+<script src="../harness.js"></script>
+<script>
+(function () {
+    const sameDescriptor = function (a, b) {
+        if (!a || !b) return a === b;
+        return a.value === b.value && a.get === b.get && a.set === b.set && a.writable === b.writable
+            && a.enumerable === b.enumerable && a.configurable === b.configurable;
+    };
+    test("the bundle loads without an error and defines only GameUI", function () {
+        equal(G.loadErrorAtBundle, null, "no error while the bundle loaded");
+        equal(typeof GameUI, "object", "GameUI is there");
+        deepEqual(G.namesAfterBundle.filter(function (name) { return !NAMES_BEFORE.includes(name); }), ["GameUI"], "new names");
+    });
+    test("every global of the page is as it was", function () {
+        Object.keys(DESCRIPTORS_BEFORE).forEach(function (name) {
+            assert(sameDescriptor(Object.getOwnPropertyDescriptor(window, name), DESCRIPTORS_BEFORE[name]), "the descriptor of window." + name);
+        });
+        equal(random(), 4, "random");
+        equal(HGroup, "let-game", "let HGroup");
+        equal(VGroup, "const-game", "const VGroup");
+        equal(println(), "function-game", "function println");
+        equal(new Label().game, 1, "class Label");
+        equal(Icon, "getter-game", "getter Icon");
+        equal(Alpha, "gs-game", "getter Alpha");
+        equal(G.setterCalls, 0, "the setter of Alpha was never called");
+        equal(Black, "fixed-getter", "Black");
+        equal(Input, "fixed", "Input");
+        equal(basic.game, true, "frozen basic");
+        equal(startBox(), "frozen-fn", "frozen startBox");
+        equal(page, "page-game", "page");
+        equal(that, "that-game", "that");
+    });
+    test("the layer works, and never uses the Tooltip, Dialog, page or that of the page", async function () {
+        const ui = GameUI.attach(document.getElementById("game"), { width: 1280, height: 720 });
+        let plays = 0;
+        ui.menu("title", { title: "Globals", items: [{ text: "Play", onClick: function () { plays++; } }, "settings"] });
+        ui.settings({ items: [{ type: "slider", key: "music", text: "Music" }, { type: "toggle", key: "shake", text: "Shake" }] });
+        ui.open("title");
+        await wait(GameUI.PRESS_GUARD_MS + 30);
+        equal(focused(), "Play", "focus on Play");
+        key("Enter");
+        equal(plays, 1, "Enter pressed Play");
+        ui.open("settings");
+        await wait(GameUI.PRESS_GUARD_MS + 30);
+        equal(document.activeElement.getAttribute("role"), "slider", "the settings open on the slider");
+        key("ArrowRight");
+        key("ArrowDown");
+        equal(document.activeElement.getAttribute("role"), "switch", "down: the toggle");
+        key("Escape");
+        const bar = ui.hud.bar({ label: "HP", value: 50 });
+        bar.set(20);
+        ui.close();
+        equal(G.tooltipCalls, 0, "Tooltip of the page");
+        equal(G.dialogCalls, 0, "Dialog of the page");
+        equal(page, "page-game", "page");
+        equal(that, "that-game", "that");
+        equal(Box, "let-after", "let Box after the bundle");
+    });
+})();
+runTests();
+</script>
+</body>
+</html>

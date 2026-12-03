@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OzdenUI Game: unit tests</title>
+    <link rel="icon" href="data:,">
+    <style>
+        body { background: #11151C; }
+        #game { position: absolute; left: 40px; top: 30px; width: 960px; height: 540px; background: #1B2330; }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="game" width="1280" height="720"></canvas>
+
+    <script>
+
+        /* Bismillah */
+
+        /*
+
+        index.html - OzdenUI Game v0.1 (the unit tests: the core through the bundle)
+
+        The page of a game: a canvas of 1280 x 720 shown at 960 x 540, the bundle, then the tests.
+        ?bundle=min: dist/game-ui.min.js; ?bundle=mjs: dist/game-ui.mjs (imported); else dist/game-ui.js.
+        ?grep=text: only the tests whose name has that text. node test/run.js unit opens all three.
+        A new test file: its <script> below (the order of the run), and it runs on test/layer.html too when it
+        does not need the bundle.
+
+        Started Date: November 2026
+        Webpage: https://bug7a.github.io/ozdenui-game/
+
+        Copyright 2020-2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+        Licensed under the Apache License, Version 2.0
+        SPDX-License-Identifier: Apache-2.0
+
+        */
+
+        // WHY document.write: the bundle runs here, before harness.js and the tests, as the classic script of a game
+        (function () {
+            const kind = new URLSearchParams(location.search).get("bundle") || "js";
+            if (kind === "mjs") {
+                document.write("<script type=\"module\">import GameUI from \"../dist/game-ui.mjs\"; window.GameUI = GameUI;<\/script>");
+                return;
+            }
+            document.write("<script src=\"../dist/game-ui" + ((kind === "min") ? ".min" : "") + ".js\"><\/script>");
+        })();
+
+    </script>
+
+    <script src="harness.js"></script>
+
+    <!-- THE TEST FILES -->
+    <script src="core.test.js"></script>
+    <script src="screens.test.js"></script>
+    <script src="settings.test.js"></script>
+    <script src="hud.test.js"></script>
+    <script src="dialogue.test.js"></script>
+    <script src="bundle.test.js"></script>
+
+    <script>
+        runTests();
+    </script>
+
+</body>
+
+</html>

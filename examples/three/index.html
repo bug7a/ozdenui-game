@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- Bismillah -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>three.js - OzdenUI Game</title>
+    <link rel="icon" href="data:,">
+    <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1020; }
+        canvas { display: block; }
+    </style>
+    <!-- three.js as ES modules from vendor/: three.module.min.js imports ./three.core.js next to it -->
+    <script type="importmap">
+        { "imports": { "three": "../../vendor/three-0.187.0/three.module.min.js" } }
+    </script>
+</head>
+<body>
+    <script src="../../dist/game-ui.js"></script>
+    <script type="module" src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" class="game-html">
+<head>
+<meta charset="UTF-8">
+<title>The host page</title>
+<link rel="icon" href="data:,">
+<style>
+    body { font: 16px Georgia, serif; color: #222; background: #f4f1ea; margin: 24px; }
+    .tall { height: 1400px; background: linear-gradient(#f4f1ea, #d8e2ee); }
+    #game { display: block; width: 640px; height: 360px; margin: 40px auto; background: #1B2330; }
+</style>
+<script>
+    /* Bismillah */
+
+    /*
+
+    host-page.html - OzdenUI Game v0.1 (a long page of a game, with the canvas in the middle (host-page.test.js))
+
+    ?bundle=1: the page loads the bundle in <head> (a classic script); without it, the page as it is without the bundle.
+
+    Started Date: December 2026
+    Webpage: https://bug7a.github.io/ozdenui-game/
+
+    Copyright 2020-2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+    Licensed under the Apache License, Version 2.0
+    SPDX-License-Identifier: Apache-2.0
+
+    */
+    // ?bundle=1: the page loads the bundle in <head> (a classic script), else not (the page as it is without it)
+    if (/[?&]bundle=1/.test(location.search)) document.write("<script src=\"../../dist/game-ui.js\"><\/script>");
+</script>
+</head>
+<body class="game-body">
+<div class="tall">A long page of the game: its text, then the canvas, then more text.</div>
+<canvas id="game" width="1280" height="720"></canvas>
+<div class="tall">More text under the canvas.</div>
+</body>
+</html>

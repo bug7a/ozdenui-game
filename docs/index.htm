@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <title>OzdenUI Game – Gamepad-ready menus, pause and HUD for web games</title>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A layer over the canvas of any web game: title, pause and settings screens, a HUD and dialogue boxes that work with a mouse, touch, a keyboard and a gamepad. One script, no dependencies.">
+    <meta name="keywords" content="game UI, gamepad menu, pause menu, HUD, web game, Phaser UI, PixiJS UI, three.js UI, canvas game, Steam Deck, controller navigation, basic.js">
+    <meta name="author" content="Buğra Özden">
+    <meta name="theme-color" content="#070B14">
+
+    <meta name="robots" content="index, follow, max-image-preview:large">
+
+    <!-- LANGUAGES: The same page in English (https://bug7a.github.io/ozdenui-game/) and in Turkish (?lang=tr).
+         canonical is added by js/site.js: it is different for each language. -->
+    <link rel="alternate" hreflang="en" href="https://bug7a.github.io/ozdenui-game/">
+    <link rel="alternate" hreflang="tr" href="https://bug7a.github.io/ozdenui-game/?lang=tr">
+    <link rel="alternate" hreflang="x-default" href="https://bug7a.github.io/ozdenui-game/">
+
+    <!-- SEO: The page has two languages at the same address: ?lang=tr / ?lang=en (js/site.js, the default one has no ?lang).
+         The published address is CONFIG.siteURL (js/config.js): js/site.js adds canonical, hreflang and og:url with it.
+         It is "" here; _make-repo.sh of the package writes it into the copy it publishes (docs/).
+         The address is also written below (hreflang, og:url, og:image): link previews do not run JavaScript.
+         The link preview assets/og-image.jpg is the first screen of the page (test/screenshot.js --og).
+         The <noscript> part and the JSON-LD are made from js/texts.js: keep them the same when the texts change. -->
+
+    <!-- SOCIAL (link preview) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="OzdenUI Game">
+    <meta property="og:title" content="OzdenUI Game – Gamepad-ready menus, pause and HUD for web games">
+    <meta property="og:description" content="A layer over the canvas of any web game: title, pause and settings screens, a HUD and dialogue boxes that work with a mouse, touch, a keyboard and a gamepad. One script, no dependencies.">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="tr_TR">
+    <meta property="og:url" content="https://bug7a.github.io/ozdenui-game/">
+    <meta property="og:image" content="https://bug7a.github.io/ozdenui-game/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="OzdenUI Game – Gamepad-ready menus, pause and HUD for web games">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- STRUCTURED DATA (schema.org) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "OzdenUI Game",
+        "url": "https://bug7a.github.io/ozdenui-game/",
+        "description": "A layer over the canvas of any web game: title, pause and settings screens, a HUD and dialogue boxes that work with a mouse, touch, a keyboard and a gamepad. One script, no dependencies.",
+        "programmingLanguage": "JavaScript",
+        "runtimePlatform": "Web browser",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "isAccessibleForFree": true,
+        "inLanguage": [
+            "en",
+            "tr"
+        ],
+        "keywords": "game UI, gamepad menu, pause menu, HUD, Phaser, PixiJS, three.js",
+        "author": {
+            "@type": "Person",
+            "name": "Buğra Özden",
+            "url": "https://bug7a.github.io/",
+            "sameAs": [
+                "https://github.com/bug7a/",
+                "https://www.linkedin.com/in/bugra-ozden/"
+            ]
+        }
+    }
+    </script>
+
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><!-- The wood sorrel of the logo of OzdenUI GAME -->
+
+    <!-- LIBRARY FILES (the basic folder of the repository; _make-standalone.sh makes a copy that works alone) -->
+    <link rel="preload" href="basic/font/open-sans/OpenSans-Regular.ttf" as="font" crossorigin="anonymous">
+    <link rel="preload" href="basic/font/open-sans/OpenSans-Bold.ttf" as="font" crossorigin="anonymous">
+    <link rel="stylesheet" type="text/css" href="basic/basic.min.css">
+    <script src="basic/basic.min.js" type="text/javascript" charset="utf-8"></script>
+    <script src="basic/scroll-bar.min.js" type="text/javascript" charset="utf-8"></script>
+
+    <!-- COMPONENT FILES -->
+    <script src="comp/components.min.js" type="text/javascript" charset="utf-8"></script>
+
+    <!-- SITE FILES -->
+    <script src="js/config.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/texts.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/samples.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/theme.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/code-highlight.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/header.js" type="text/javascript" charset="utf-8"></script>
+
+    <!-- SECTION FILES -->
+    <script src="js/sections/hero.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/sections/demo.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/sections/why.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/sections/features.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/sections/input.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/sections/code.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/sections/screens.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/sections/engines.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/sections/fit.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/sections/start.js" type="text/javascript" charset="utf-8"></script>
+    <script src="js/sections/footer.js" type="text/javascript" charset="utf-8"></script>
+
+    <script src="js/site.js" type="text/javascript" charset="utf-8"></script>
+
+    <!--
+
+    /* Bismillah */
+
+    OZDENUI GAME WEBSITE (2026-11-04; the demo and the facts 2026-12-02)
+    - The page of OzdenUI Game (../ozdenui-game): a layer of menus, pause and HUD over the canvas of a web game.
+    - The whole page is drawn with basic.js. The center of the page is a playable demo (demo/index.html, in an iframe):
+      the example Star Courier of the package with its bundle, copied by tools/update-demo.sh.
+      The pictures of the screens are taken from the demo (tools/make-images.js).
+    - Texts: js/texts.js  |  Code: js/samples.js  |  Settings: js/config.js  |  Colors: js/theme.js
+    - The flow of the page: js/site.js -> SiteApp.build()
+
+    -->
+
+    <style>
+
+        /* The text shown when JavaScript is off */
+        .noscript-box {
+            position: absolute;
+            left: 0px;
+            top: 0px;
+            height: 100%;
+            overflow: auto; /* WHY: basic.css turns off the scrolling of <body>. */
+            width: 100%;
+            padding: 40px 20px;
+            box-sizing: border-box;
+            font-family: opensans;
+            font-size: 16px;
+            line-height: 1.6;
+            color: rgba(232, 238, 245, 0.9);
+            background: #0B101A;
+            text-align: center;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <noscript>
+        <div class="noscript-box">
+            <div style="max-width: 760px; margin: 0 auto; text-align: left;">
+                <p><a href="?lang=tr" hreflang="tr" lang="tr" style="color: inherit;">Türkçe</a></p>
+                <h1>Menus your players can use with a gamepad</h1>
+                <p>OzdenUI Game puts a layer over the canvas of your game: title, pause and settings screens, a HUD and dialogue boxes. A mouse, touch, a keyboard and a gamepad work on every screen. One script, no dependencies, any engine.</p>
+                <p>v0.1.0 · Phaser · PixiJS · three.js · canvas · 50 KB gzipped · no dependencies · Apache 2.0</p>
+                <h2>The menu is the part nobody has time for</h2>
+                <ul>
+                    <li><b>Keys leak into the game.</b> While a screen is open, the game gets no key.</li>
+                    <li><b>No gamepad, no Steam Deck.</b> Every screen works with a D-pad, a stick, A and B.</li>
+                    <li><b>No pause, no settings.</b> Ready pause and settings screens; the settings are saved.</li>
+                    <li><b>A scaled canvas breaks clicks.</b> The layer follows the canvas: its size, its letterbox, full screen.</li>
+                </ul>
+                <h2>Everything around the game, ready</h2>
+                <p>A layer over your canvas, a stack of screens, one navigation for every input, a pause that tells the game, ready screens (menu, pause menu, settings, confirm), a HUD you set every frame, dialogue boxes, saved settings, dark and light themes.</p>
+                <h2>A gamepad is one more keyboard</h2>
+                <p>D-pad and left stick move the focus, A presses, B goes back, Start pauses. The mouse and touch click as always; an empty place goes to the game. Any pad the browser gives with its standard mapping.</p>
+                <h2>It sits on top; your engine stays</h2>
+                <p>Phaser, PixiJS, three.js or a plain canvas: tell the layer how your engine pauses and goes on.</p>
+                <h2>Three steps</h2>
+                <ol>
+                    <li><b>Add the script.</b> One file from the CDN, or npm install ozdenui-game.</li>
+                    <li><b>Attach it to your canvas.</b> GameUI.attach(canvas, { width: 1280, height: 720 }).</li>
+                    <li><b>Describe the screens.</b> A title, a pause menu, the settings, a HUD.</li>
+                </ol>
+                <p>With an AI assistant? In your game's folder, npx ozdenui-game agents writes the rules of the package into its AGENTS.md.</p>
+                <p><a href="handbook/" style="color: inherit;">Read the handbook</a> · <a href="demo/index.html" style="color: inherit;">Play the demo</a></p>
+                <p>Made with <a href="https://bug7a.github.io/basic.js/" style="color: inherit;">basic.js</a>, like this page. Developed with the help of Claude Code (Anthropic). Apache 2.0. © Buğra Özden</p>
+            </div>
+        </div>
+    </noscript>
+
+</body>
+
+</html>

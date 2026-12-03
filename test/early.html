@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OzdenUI Game: attach before the load event</title>
+    <link rel="icon" href="data:,">
+
+    <script>
+
+        /* Bismillah */
+
+        /*
+
+        early.html - OzdenUI Game v0.1 (the tests of a game that attaches early: before <body>, before "load")
+
+        A classic game script attaches as soon as it runs: in <head> (an error that says why), then at the end of
+        <body>, before the "load" event (attach starts basic.js itself; the "load" event must not start it again).
+
+        Started Date: November 2026
+        Webpage: https://bug7a.github.io/ozdenui-game/
+
+        Copyright 2020-2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+        Licensed under the Apache License, Version 2.0
+        SPDX-License-Identifier: Apache-2.0
+
+        */
+
+    </script>
+
+    <style>
+        #game { position: absolute; left: 20px; top: 20px; width: 640px; height: 360px; background: #1B2330; }
+    </style>
+
+    <script src="../dist/game-ui.js"></script>
+
+    <script>
+        // IN <HEAD>: there is no <body> yet
+        const EARLY = { headError: null, isReadyBefore: null, isReadyAfter: null, ui: null, bodyError: null };
+        try {
+            GameUI.attach(document.createElement("canvas"), { width: 1280, height: 720 });
+        } catch (error) {
+            EARLY.headError = error;
+        }
+    </script>
+</head>
+
+<body>
+
+    <canvas id="game" width="1280" height="720"></canvas>
+
+    <script>
+        // AT THE END OF <BODY>: before the "load" event
+        EARLY.isReadyBefore = GameUI.kit.basic.isReady;
+        try {
+            EARLY.ui = GameUI.attach(document.getElementById("game"), { width: 1280, height: 720 });
+        } catch (error) {
+            EARLY.bodyError = error;
+        }
+        EARLY.isReadyAfter = GameUI.kit.basic.isReady;
+    </script>
+
+    <script src="harness.js"></script>
+
+    <script>
+        (function () {
+
+            test("attach before <body> exists throws an error that says why", function () {
+                assert(EARLY.headError, "attach in <head> threw");
+                assert(/no <body> yet/.test(EARLY.headError.message), "the message says why: " + EARLY.headError.message);
+                equal(document.querySelectorAll(".game-ui-root").length >= 1, true, "the early layer of <body> is there");
+            });
+
+            test("attach before the load event starts basic.js itself, and the load event does not start it again", async function () {
+                equal(EARLY.bodyError, null, "attach at the end of <body> did not throw");
+                equal(EARLY.isReadyBefore, 0, "basic.js was not started before attach");
+                equal(EARLY.isReadyAfter, 1, "attach started basic.js");
+                const ui = EARLY.ui;
+                const canvasRect = document.getElementById("game").getBoundingClientRect();
+                const layerRect = ui.layer.elem.getBoundingClientRect();
+                equal(Math.round(layerRect.width), Math.round(canvasRect.width), "the layer is as wide as the canvas");
+                equal(ui.scale(), 0.5, "the scale of the stage (640 / 1280)");
+                const mainBoxes = Array.from(document.body.children).filter(function (element) {
+                    return element !== ui.layer.elem && element.classList.contains("basic_box") && getComputedStyle(element).position === "fixed";
+                });
+                equal(mainBoxes.length, 1, "one main box of basic.js after the load event");
+                ui.screen("pause", function () {
+                    GameUI.kit.SmartButton({ left: 490, top: 330, width: 300, styleName: "ozdenDark", labelText: "Resume" });
+                });
+                ui.open("pause");
+                equal(focused(), "Resume", "the early layer works after the load event");
+                key("Escape");
+                assert(!ui.isOpen(), "Escape closed the screen");
+                (ui.detach || ui.destroy).call(ui);
+            });
+
+        })();
+
+        runTests();
+    </script>
+
+</body>
+
+</html>

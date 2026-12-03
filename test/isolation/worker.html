@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OzdenUI Game: the bundle in a Web Worker</title>
+<link rel="icon" href="data:,">
+<script src="../../dist/game-ui.js"></script>
+</head>
+<body>
+<script src="../harness.js"></script>
+<script>
+        /* Bismillah */
+
+        /*
+
+        worker.html - OzdenUI Game v0.1 (the bundle where there is no window: a Web Worker)
+
+        importScripts() of game-ui.js and game-ui.min.js in a Worker does not throw (worker.js); a module Worker imports
+        game-ui.mjs and gets a GameUI whose attach() says it needs a browser (worker-module.js).
+
+        Started Date: December 2026
+        Webpage: https://bug7a.github.io/ozdenui-game/
+
+        Copyright 2020-2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+        Licensed under the Apache License, Version 2.0
+        SPDX-License-Identifier: Apache-2.0
+
+        */
+
+(function () {
+    const askWorker = function (file) {
+        return new Promise(function (resolve) {
+            const worker = new Worker("worker.js");
+            worker.onmessage = function (event) { worker.terminate(); resolve(event.data); };
+            worker.onerror = function (event) { worker.terminate(); resolve({ error: "worker error: " + event.message }); };
+            worker.postMessage(file);
+        });
+    };
+    ["../../dist/game-ui.js", "../../dist/game-ui.min.js"].forEach(function (file) {
+        test("importScripts(\"" + file + "\") in a Worker does not throw", async function () {
+            const result = await askWorker(file);
+            equal(result.error, "", "the error of importScripts");
+        });
+    });
+    test("import of game-ui.mjs in a module Worker: GameUI whose attach() says it needs a browser", async function () {
+        const result = await new Promise(function (resolve) {
+            const worker = new Worker("worker-module.js", { type: "module" });
+            worker.onmessage = function (event) { worker.terminate(); resolve(event.data); };
+            worker.onerror = function (event) { worker.terminate(); resolve({ error: "worker error: " + event.message }); };
+        });
+        equal(result.error, undefined, "no error");
+        equal(result.version, GameUI.version, "the version");
+        equal(result.attachError, "GameUI needs a browser", "attach() in the worker");
+    });
+})();
+runTests();
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OzdenUI Game: attach at every time</title>
+<link rel="icon" href="data:,">
+<script>
+        /* Bismillah */
+
+        /*
+
+        attach-times.html - OzdenUI Game v0.1 (attach() at every time of the page)
+
+        attach() in DOMContentLoaded (it starts basic.js; the load event makes no second main box), after load, twice
+        (the first layer is detached with a warning), again after detach, and the methods of a detached ui.
+        In <head> and at the end of <body>: early.html.
+
+        Started Date: December 2026
+        Webpage: https://bug7a.github.io/ozdenui-game/
+
+        Copyright 2020-2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+        Licensed under the Apache License, Version 2.0
+        SPDX-License-Identifier: Apache-2.0
+
+        */
+</script>
+<script src="../../dist/game-ui.js"></script>
+<script>
+    const T = { dclUi: null, dclError: null, dclReady: null, loadUi: null, loadError: null, warnings: [] };
+    const nativeWarn = console.warn;
+    console.warn = function () { T.warnings.push(Array.from(arguments).join(" ")); nativeWarn.apply(console, arguments); };
+    document.addEventListener("DOMContentLoaded", function () {
+        try {
+            T.dclUi = GameUI.attach("#game", { width: 1280, height: 720 });
+            T.dclReady = GameUI.kit.basic.isReady;
+        } catch (error) { T.dclError = error; }
+    });
+</script>
+</head>
+<body>
+<canvas id="game" width="1280" height="720" style="position:absolute;left:100px;top:40px;width:640px;height:360px"></canvas>
+<script src="../harness.js"></script>
+<script>
+(function () {
+    const openAndPress = async function (ui, what) {
+        let presses = 0;
+        ui.menu("m", { title: what, items: [{ text: "Go", onClick: function () { presses++; } }] });
+        ui.open("m");
+        await wait(GameUI.PRESS_GUARD_MS + 30);
+        equal(focused(), "Go", what + ": the focus on Go");
+        key("Enter");
+        equal(presses, 1, what + ": Enter pressed Go");
+        ui.close();
+    };
+    test("attach in DOMContentLoaded works (basic.js started by it), and the load event makes no second page", async function () {
+        equal(T.dclError, null, "no error");
+        equal(T.dclReady, 1, "basic.js started at attach");
+        assert(T.dclUi && T.dclUi.layer, "a layer");
+        equal(document.querySelectorAll("body > .game-ui-root").length, 2, "after load: the layer and one main box of basic.js");
+        await openAndPress(T.dclUi, "DOMContentLoaded");
+        T.dclUi.detach();
+    });
+    test("attach after load, twice (the first is detached with a warning), then after detach", async function () {
+        expectWarning(/attach/i);
+        const before = document.body.children.length;
+        const first = GameUI.attach("#game", { width: 1280, height: 720 });
+        await openAndPress(first, "after load");
+        const second = GameUI.attach("#game", { width: 1280, height: 720 });
+        assert(!document.body.contains(first.layer.elem), "the first layer is gone");
+        await openAndPress(second, "the second attach");
+        second.detach();
+        equal(document.body.children.length, before, "detach left nothing in <body>");
+        const third = GameUI.attach("#game", { width: 1280, height: 720 });
+        await openAndPress(third, "after detach");
+        third.detach();
+        third.detach(); // twice: nothing happens
+        equal(document.body.children.length, before, "nothing left in <body>");
+    });
+    test("an old ui after detach throws nothing on its methods", function () {
+        const ui = GameUI.attach("#game", { width: 1280, height: 720 });
+        ui.detach();
+        ui.close();
+        ui.isOpen();
+    });
+})();
+runTests();
+</script>
+</body>
+</html>

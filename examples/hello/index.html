@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hello - OzdenUI Game</title>
+    <link rel="icon" href="data:,">
+    <style>
+        body { margin: 0; height: 100vh; display: grid; place-items: center; background: #05070c; }
+        canvas { width: min(100vw, 100vh * 16 / 9); aspect-ratio: 16 / 9; }
+    </style>
+</head>
+<body>
+    <canvas id="game" width="1280" height="720"></canvas>
+    <script src="../../dist/game-ui.js"></script>
+    <script>
+/* Bismillah */
+const query = new URLSearchParams(location.search);
+const isLight = (query.get("theme") === "light");
+const language = (query.get("lang") === "tr") ? "tr" : "en";
+const canvas = document.getElementById("game");
+const context = canvas.getContext("2d");
+const square = { x: 100, y: 100, size: 80, speedX: 320, speedY: 240, color: "#22d3ee" }; // speeds: px per second
+
+// The layer over the canvas: 1280 x 720 is the design size of the UI (the canvas has the same shape)
+const ui = GameUI.attach(canvas, { width: 1280, height: 720, theme: isLight ? "light" : "dark", language: language, id: "hello" });
+ui.pauseMenu(); // Escape, Start on a gamepad or the Menu button in the corner open it
+const bounces = ui.hud.counter({ label: (language === "tr") ? "Sekme" : "Bounces" });
+// The game is told when it stops and goes on (a real game stops its music here); the square turns gray
+ui.onPause(function () { square.color = "#64748b"; });
+ui.onResume(function () { square.color = "#22d3ee"; });
+
+const move = function (seconds) {
+    square.x += square.speedX * seconds;
+    square.y += square.speedY * seconds;
+    if (square.x < 0 || square.x > canvas.width - square.size) { square.speedX = -square.speedX; bounces.add(); }
+    if (square.y < 0 || square.y > canvas.height - square.size) { square.speedY = -square.speedY; bounces.add(); }
+    square.x = Math.min(Math.max(square.x, 0), canvas.width - square.size);
+    square.y = Math.min(Math.max(square.y, 0), canvas.height - square.size);
+};
+
+const draw = function () {
+    context.fillStyle = isLight ? "#e8edf5" : "#0b1020";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = square.color;
+    context.fillRect(square.x, square.y, square.size, square.size);
+};
+
+let lastTime = performance.now();
+let updates = 0;
+const frame = function (now) {
+    const seconds = Math.min((now - lastTime) / 1000, 0.05); // WHY: a slow frame must not throw the square out
+    lastTime = now;
+    if (!ui.isPaused()) { move(seconds); updates++; } // a screen is open: the game stands still, the picture stays
+    draw();
+    requestAnimationFrame(frame);
+};
+requestAnimationFrame(frame);
+
+// The state for the play check (test/examples/hello.js)
+window.__example = {
+    square: square,
+    get updates() { return updates; },
+    get bounces() { return bounces.value; },
+    get paused() { return ui.isPaused(); },
+    get screen() { return ui.top() ? ui.top().name : null; },
+};
+    </script>
+</body>
+</html>

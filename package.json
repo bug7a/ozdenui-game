@@ -1,0 +1,82 @@
+{
+  "name": "ozdenui-game",
+  "version": "0.1.0",
+  "description": "Gamepad-ready menus, pause and HUD for every web game: one script, no dependencies. A layer of basic.js objects over the canvas of Phaser, PixiJS, three.js or a plain canvas.",
+  "keywords": [
+    "game",
+    "ui",
+    "hud",
+    "menu",
+    "pause",
+    "gamepad",
+    "controller",
+    "phaser",
+    "pixijs",
+    "threejs",
+    "canvas",
+    "steam-deck",
+    "basicjs"
+  ],
+  "homepage": "https://bug7a.github.io/ozdenui-game/",
+  "bugs": {
+    "url": "https://github.com/bug7a/ozdenui-game/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bug7a/ozdenui-game.git"
+  },
+  "license": "Apache-2.0",
+  "author": "Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)",
+  "main": "dist/game-ui.js",
+  "module": "dist/game-ui.mjs",
+  "types": "dist/game-ui.d.ts",
+  "bin": {
+    "ozdenui-game": "bin/game-ui.js"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/game-ui.d.mts",
+        "default": "./dist/game-ui.mjs"
+      },
+      "require": {
+        "types": "./dist/game-ui.d.ts",
+        "default": "./dist/game-ui.js"
+      },
+      "default": "./dist/game-ui.js"
+    },
+    "./layer": "./dist/game-ui-layer.js",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "unpkg": "dist/game-ui.min.js",
+  "jsdelivr": "dist/game-ui.min.js",
+  "files": [
+    "dist/",
+    "bin/",
+    "AGENTS.md",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node tools/build.js",
+    "build:check": "node tools/build.js --check",
+    "test": "node tools/build.js && node test/run.js",
+    "test:unit": "node test/run.js unit",
+    "test:hygiene": "node test/run.js hygiene",
+    "test:layer": "node test/run.js layer",
+    "test:node": "node test/run.js node",
+    "test:static": "node test/run.js static",
+    "test:cli": "node test/run.js cli",
+    "test:types": "node test/run.js types",
+    "test:examples": "node test/run.js examples",
+    "update-kit": "./update-kit.sh --commit HEAD"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0",
+    "terser": "^5.51.2",
+    "typescript": "^7.0.2"
+  }
+}

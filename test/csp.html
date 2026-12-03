@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OzdenUI Game: a page with a Content-Security-Policy</title>
+
+    <!-- WHY text/plain: the policy of this page blocks an inline script; the house header is in one that never runs -->
+    <script type="text/plain">
+
+        /* Bismillah */
+
+        /*
+
+        csp.html - OzdenUI Game v0.1 (the bundle under the policy of the Electron quick start: default-src 'self')
+
+        No inline script, no inline style, no data: address: the policy blocks them. The bundle must still style its
+        layer (adopted style sheets, not a <style>) and the layer must work. The tests are in csp.test.js; it is loaded
+        before the bundle, so it hears every violation of the policy.
+
+        Started Date: December 2026
+        Webpage: https://bug7a.github.io/ozdenui-game/
+
+        Copyright 2020-2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+        Licensed under the Apache License, Version 2.0
+        SPDX-License-Identifier: Apache-2.0
+
+        */
+
+    </script>
+</head>
+
+<body>
+
+    <canvas id="game" width="1280" height="720"></canvas>
+
+    <script src="harness.js"></script>
+    <script src="csp.test.js"></script>
+    <script src="../dist/game-ui.js"></script>
+
+</body>
+
+</html>

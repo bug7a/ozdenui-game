@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OzdenUI Game: a basic.js page with the bundle</title>
+    <link rel="icon" href="data:,">
+
+    <script>
+
+        /* Bismillah */
+
+        /*
+
+        own-basic.html - OzdenUI Game v0.1 (a game made with basic.js that loads the bundle too)
+
+        The page loads its own basic.js (kit/basic/) before the bundle (?order=before) or after it (?order=after).
+        Both basic.js keep their own globals, page, that, start() and loop(); the layer works, and the objects the page
+        makes while a screen is open go into the page's own main box.
+
+        Started Date: December 2026
+        Webpage: https://bug7a.github.io/ozdenui-game/
+
+        Copyright 2020-2026 Bugra Ozden <bugra.ozden@gmail.com> (https://bug7a.github.io/)
+        Licensed under the Apache License, Version 2.0
+        SPDX-License-Identifier: Apache-2.0
+
+        */
+
+        const OWN = { startCalls: 0, loopCalls: 0, box: null, thatInStart: null };
+        function start() {
+            OWN.startCalls++;
+            OWN.box = Box(10, 10, 100, 50, { color: "red" });
+            OWN.thatInStart = that;
+        }
+        function loop() { OWN.loopCalls++; }
+
+        const OWN_BASIC = "<link rel=\"stylesheet\" href=\"../../kit/basic/basic.css\"><script src=\"../../kit/basic/basic.js\"><\/script>"
+            + "<script>OWN.basic = window.basic; OWN.Box = window.Box; OWN.HGroup = window.HGroup;<\/script>";
+        const BUNDLE = "<script src=\"../../dist/game-ui.js\"><\/script>";
+        const IS_BASIC_FIRST = !/[?&]order=after/.test(location.search);
+        document.write(IS_BASIC_FIRST ? OWN_BASIC + BUNDLE : BUNDLE + OWN_BASIC);
+    </script>
+</head>
+
+<body>
+
+    <canvas id="game" width="1280" height="720" style="position: absolute; left: 100px; top: 40px; width: 640px; height: 360px"></canvas>
+
+    <script src="../harness.js"></script>
+
+    <script>
+        (function () {
+
+            const LOOP_WAIT_MS = 2600; // WHY: basic.js calls loop() every 1000 ms
+
+            test("the page's own basic.js keeps its globals, its page and its start()", function () {
+                equal(window.basic, OWN.basic, "window.basic is the page's");
+                equal(window.Box, OWN.Box, "window.Box is the page's");
+                equal(window.HGroup, OWN.HGroup, "window.HGroup is the page's");
+                assert(GameUI.kit.Box !== window.Box, "the kit has its own Box");
+                assert(GameUI.kit.basic !== window.basic, "the kit has its own basic");
+                equal(OWN.startCalls, 1, "start() of the page ran once");
+                assert(OWN.box && OWN.box.elem.parentElement === window.page.elem, "the Box of start() is in the page's main box");
+                equal(OWN.thatInStart, OWN.box, "that in start() was the page's Box");
+                assert(!window.page.elem.classList.contains("game-ui-root"), "window.page is the page's main box");
+            });
+
+            test("the layer works, and the page's objects made while a screen is open go into the page", async function () {
+                const ui = GameUI.attach(document.getElementById("game"), { width: 1280, height: 720 });
+                let plays = 0;
+                ui.menu("title", { title: "A basic.js game", items: [{ text: "Play", onClick: function () { plays++; } }, "settings"] });
+                ui.settings({ items: [{ type: "slider", key: "music", text: "Music" }] });
+                ui.open("title");
+                await wait(GameUI.PRESS_GUARD_MS + 30); // WHY: a new screen ignores presses for a moment
+                equal(focused(), "Play", "the focus is on Play");
+                key("Enter");
+                equal(plays, 1, "Enter pressed Play");
+                const made = Box(0, 0, 50, 50, { color: "blue" });
+                equal(window.that, made, "that of the page is its new Box");
+                equal(made.elem.parentElement, window.page.elem, "the new Box is in the page's main box");
+                assert(!ui.layer.elem.contains(made.elem), "not in the layer");
+                const label = Label({ text: "after" });
+                equal(label.elem.parentElement, window.page.elem, "a Label of the page too");
+                made.remove();
+                label.remove();
+                ui.close();
+            });
+
+            test("loop() of the page is called by its own basic.js only", async function () {
+                const before = OWN.loopCalls;
+                await wait(LOOP_WAIT_MS);
+                const calls = OWN.loopCalls - before;
+                assert(calls >= 1 && calls <= 3, "loop() calls in " + LOOP_WAIT_MS + " ms: " + calls);
+                equal(OWN.startCalls, 1, "start() still once");
+            });
+
+        })();
+
+        runTests();
+    </script>
+
+</body>
+
+</html>

@@ -121,8 +121,22 @@ const untilScreen = function (page, name) {
     return until(page, function (wanted) { return window.__example && window.__example.screen === wanted; }, name, "the screen \"" + name + "\"");
 };
 
-const untilPlaying = function (page) {
-    return until(page, function () { return window.__example.mode === "play" && !window.__example.paused && window.__example.screen === ""; }, null, "the game plays");
+// The state at the first look that sees the game playing is kept in window.__playSeen (the check of a new run reads it).
+// WHY: on a slow machine (the macOS runner of CI) a meteor hit the ship before a later look came
+const isPlayingKept = function () {
+    const example = window.__example;
+    const isPlaying = example.mode === "play" && !example.paused && example.screen === "";
+    if (isPlaying && !window.__playSeen) window.__playSeen = { hull: example.hull, score: example.score, starsTaken: example.starsTaken };
+    return isPlaying;
+};
+
+const forgetPlaySeen = function (page) {
+    return page.evaluate(function () { window.__playSeen = null; });
+};
+
+const untilPlaying = async function (page) {
+    await forgetPlaySeen(page);
+    return until(page, isPlayingKept, null, "the game plays");
 };
 
 // The texts the player sees in the layer (its leaves, not under an inert screen), in the order of the page
@@ -340,7 +354,8 @@ const hasText = function (wanted) {
 
 const moveDashAndCollect = async function (page) {
     const before = await state(page);
-    check(before.hull === 100 && before.score === 0 && before.starsTaken === 0, "a new run: hull 100, score 0");
+    const atStart = await page.evaluate(function () { return window.__playSeen; });
+    check(atStart && atStart.hull === 100 && atStart.score === 0 && atStart.starsTaken === 0, "a new run: hull 100, score 0: " + JSON.stringify(atStart));
     check((await layerTexts(page)).includes("00:00"), "the timer shows 00:00");
     check((await layerTexts(page)).includes(HINTS.keys), "the hint of the keys after a key");
 
@@ -462,8 +477,10 @@ const gameOverAndTryAgain = async function (page) {
     await wait(400);
     await shot(page, "gameover");
     check((await focusedText(page)) === "Try again", "the focus starts on Try again");
-    await pressUntil(page, "Enter", isPlaying, null, "Try again starts a run");
-    check((await state(page)).hull === 100, "Try again starts a new run");
+    await forgetPlaySeen(page);
+    await pressUntil(page, "Enter", isPlayingKept, null, "Try again starts a run");
+    const atStart = await page.evaluate(function () { return window.__playSeen; });
+    check(atStart && atStart.hull === 100, "Try again starts a new run: " + JSON.stringify(atStart));
 };
 
 const restartAndQuitAsk = async function (page) {

@@ -512,7 +512,7 @@ const connectToBrowser = function (child) {
     };
 };
 
-const launchBrowser = function (size) {
+const launchBrowser = function (size, isNoSandbox) {
     const program = findBrowser();
     const profile = fs.mkdtempSync(path.join(os.tmpdir(), "ozdenui-game-look-"));
     const args = [
@@ -532,7 +532,8 @@ const launchBrowser = function (size) {
         "--enable-unsafe-swiftshader",
         "--window-size=" + size.width + "," + size.height,
     ];
-    if (process.platform === "linux" && typeof process.getuid === "function" && process.getuid() === 0) args.push("--no-sandbox");
+    const isRoot = process.platform === "linux" && typeof process.getuid === "function" && process.getuid() === 0;
+    if (isRoot || isNoSandbox) args.push("--no-sandbox");
     args.push("about:blank");
     const child = spawn(program, args, { stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] });
     let errorText = "";
@@ -567,6 +568,23 @@ const launchBrowser = function (size) {
             }
         },
     };
+};
+
+// A Chrome that answers: one that stops at its start is started once more without its sandbox, and notes get the line
+// that says so. WHY: the sandbox of Chrome needs the namespaces of Linux, which Docker, WSL and Ubuntu 24.04's AppArmor
+// (with a Chrome of its own, as the one of puppeteer) do not give: Chrome stopped before the page, and look said only
+// "Chrome closed the connection". The page is the user's own, on a server of this program.
+const startBrowser = async function (size, notes) {
+    const browser = launchBrowser(size, false);
+    try {
+        await browser.connection.send("Browser.getVersion");
+        return browser;
+    } catch (error) {
+        const detail = browser.errorText();
+        await browser.close(browser.connection);
+        notes.push("look: Chrome stopped at its start" + (detail ? " (" + detail + ")" : "") + "; started again with --no-sandbox");
+        return launchBrowser(size, true);
+    }
 };
 
 // *** THE FAKE GAMEPAD: installed before the scripts of the page (look --pad, the play checks of test/run.js)
@@ -761,7 +779,8 @@ const runLook = async function (args) {
     if (options.theme) address.searchParams.set("theme", options.theme);
 
     const problems = []; // { kind: "error" | "warning", text, place }
-    const browser = launchBrowser(options.size);
+    const notes = []; // lines that are neither an error nor a warning
+    const browser = await startBrowser(options.size, notes);
     let capTimer = null;
     const cap = new Promise(function (resolve, reject) {
         capTimer = setTimeout(function () { reject(new Error("the page did not finish in " + (LOOK_CAP_MS / 1000) + " s")); }, LOOK_CAP_MS);
@@ -780,6 +799,7 @@ const runLook = async function (args) {
 
     const pageName = server ? shownPath(path.join(root, decodeURIComponent(address.pathname))) : address.href;
     console.log("the page: " + pageName + (server ? " (served at " + address.href + ")" : ""));
+    notes.forEach(function (note) { console.log(note); });
     problems.forEach(function (problem) {
         console.log(problem.text);
         if (!problem.place) return;

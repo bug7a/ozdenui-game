@@ -211,7 +211,8 @@ hata olduysa ya da katman yoksa çıkış kodu 1'dir. Böylece bir asistan yapt�
 | `--mobile` | Bir telefon: 390 x 844, dokunma, cihaz ölçeği 3 |
 
 `look`, Node 18 ya da daha yenisini ve bilgisayarda bir Chrome, Edge ya da Chromium ister (`CHROME_PATH` başka birini
-gösterir). Bir sayfa adresi de çalışır: `npx ozdenui-game look https://example.com/my-game/`.
+gösterir). Başlarken duran bir Chrome (Docker ya da WSL'de sandbox'ı) bir kez daha `--no-sandbox` ile açılır ve bir
+satır bunu söyler. Bir sayfa adresi de çalışır: `npx ozdenui-game look https://example.com/my-game/`.
 
 ## basic.js ile yapılmış bir oyun
 

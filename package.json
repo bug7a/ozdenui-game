@@ -1,6 +1,6 @@
 {
   "name": "ozdenui-game",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Gamepad-ready menus, pause and HUD for every web game: one script, no dependencies. A layer of basic.js objects over the canvas of Phaser, PixiJS, three.js or a plain canvas.",
   "keywords": [
     "game",

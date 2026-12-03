@@ -23,9 +23,9 @@ Above: [Star Courier](https://bug7a.github.io/ozdenui-game/demo/), the demo, a p
 of the ready parts ([its code](https://github.com/bug7a/ozdenui-game/tree/main/examples/star-courier)). The site:
 https://bug7a.github.io/ozdenui-game/
 
-**v0.1.0, the first version.** The tests open every screen, every example and every page of the handbook in Chrome,
-with the mouse, touch, the keyboard and a fake gamepad, and the demo was played with a real Xbox controller (see the
-limits below).
+**v0.1.1** (0.1.0 was the first version; 0.1.1: `look` starts a Chrome without its sandbox when it can not).
+The tests open every screen, every example and every page of the handbook in Chrome, with the mouse, touch, the
+keyboard and a fake gamepad, and the demo was played with a real Xbox controller (see the limits below).
 
 ## The smallest page
 

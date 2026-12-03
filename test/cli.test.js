@@ -32,7 +32,7 @@ const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
 const BIN = path.join(ROOT, "bin", "game-ui.js");
-const { START_MARK, END_MARK } = require(BIN);
+const { START_MARK, END_MARK, findBrowser } = require(BIN);
 const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
 const RULES = fs.readFileSync(path.join(ROOT, "AGENTS.md"), "utf8").replace(/\r\n/g, "\n").replace(/\s+$/, "");
 const BLOCK = [START_MARK, "", RULES, "", END_MARK].join("\n");
@@ -52,8 +52,8 @@ const report = function (name, problems) {
 };
 
 // Runs the command line in a folder: { code, out, err }
-const run = function (args, cwd) {
-    const result = spawnSync(process.execPath, [BIN].concat(args), { cwd: cwd || ROOT, encoding: "utf8", timeout: RUN_TIMEOUT_MS });
+const run = function (args, cwd, env) {
+    const result = spawnSync(process.execPath, [BIN].concat(args), { cwd: cwd || ROOT, encoding: "utf8", timeout: RUN_TIMEOUT_MS, env: env || process.env });
     return { code: result.status, out: String(result.stdout || ""), err: String(result.stderr || "") + (result.error ? result.error.message : "") };
 };
 
@@ -295,6 +295,28 @@ if (!fs.existsSync(bundle)) {
         expect(plain.code === 1, "exit " + plain.code),
         expect(/^the layer: not found$/m.test(plain.out) && /^0 errors, 0 warnings$/m.test(plain.out), "the end of the output: " + plain.out.trim().split("\n").slice(-2).join(" | ")),
     ]);
+
+    // A Chrome whose sandbox can not start (Docker, WSL, Ubuntu 24.04 with a Chrome of its own): a program that stops as
+    // that Chrome does, and starts the real one when it gets --no-sandbox. WHY not on Windows: CHROME_PATH must be a program there
+    if (process.platform === "win32") {
+        console.log("# look without a sandbox: not on Windows (the stand-in Chrome is a shell script)");
+    } else {
+        const fakeChrome = path.join(pageFolder, "chrome-without-sandbox.sh");
+        fs.writeFileSync(fakeChrome, [
+            "#!/bin/sh",
+            "case \" $* \" in *\" --no-sandbox \"*) exec \"$REAL_CHROME\" \"$@\" ;; esac",
+            "echo \"FATAL: No usable sandbox! (the stand-in of the check)\" >&2",
+            "exit 1",
+        ].join("\n") + "\n");
+        fs.chmodSync(fakeChrome, 0o755);
+        const env = Object.assign({}, process.env, { CHROME_PATH: fakeChrome, REAL_CHROME: findBrowser() });
+        const unsandboxed = run(["look", layerPage, path.join(pictureFolder, "no-sandbox.png")], ROOT, env);
+        report("look: a Chrome that stops at its start is started again with --no-sandbox, and says so", [
+            expect(unsandboxed.code === 0, "exit " + unsandboxed.code + ": " + (unsandboxed.out + unsandboxed.err).trim().split("\n").slice(-4).join(" | ")),
+            expect(/^look: Chrome stopped at its start \(.*No usable sandbox.*\); started again with --no-sandbox$/m.test(unsandboxed.out), "no note: " + firstLine(unsandboxed.out)),
+            expect(/^the layer: found$/m.test(unsandboxed.out), "no \"the layer: found\""),
+        ]);
+    }
 }
 
 [agentsFolder, printFolder, pageFolder, pictureFolder].forEach(function (folder) {

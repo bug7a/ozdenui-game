@@ -2,7 +2,7 @@
 
 /*
 
-game-ui-layer.js - OzdenUI Game v0.1.0 (only the layer)
+game-ui-layer.js - OzdenUI Game v0.1.1 (only the layer)
 
 The layer without basic.js and the components: for a page that loads basic.js (v26.11.10 or newer),
 smart-button.js, slider.js and toggle.js itself (Ex: a game made with basic.js). It uses the globals of the page.
@@ -65,7 +65,7 @@ SPDX-License-Identifier: Apache-2.0
 const GameUI = {};
 
 // WHY a literal: dist/game-ui-layer.js has no build step of its own; tools/build.js fails when it is not package.json's
-GameUI.version = "0.1.0";
+GameUI.version = "0.1.1";
 
 // *** NAMED NUMBERS AND NAMES:
 

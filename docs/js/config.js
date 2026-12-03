@@ -29,7 +29,7 @@ const CONFIG = {
 
     // *** THE PACKAGE:
     packageName: "ozdenui-game",
-    version: "0.1.0",
+    version: "0.1.1",
     // The addresses of the package once it is published (npm and its CDN)
     npmURL: "https://www.npmjs.com/package/ozdenui-game",
     isOnNpm: true, // true: the npm link of the footer shows (_make-repo.sh --on-npm writes it into the published copy)
@@ -45,7 +45,7 @@ const CONFIG = {
     // *** FACTS:
     // WHY  : a number and its unit stay on one line
     // The size of the one file (dist/game-ui.min.js) gzipped (-9), in KB of 1024 bytes as tools/build.js prints it:
-    // v0.1.0 is 160.5 KiB, 51,058 bytes (49.9 KiB) gzipped (2026-12-02). Measure it again at every version.
+    // v0.1.1 is 160.6 KiB, 51,113 bytes (49.9 KiB) gzipped (2026-12-03). Measure it again at every version.
     bundleSize: "50 KB",
     license: "Apache 2.0",
 

@@ -212,7 +212,8 @@ The exit code is 1 when the page had an error or no layer. So an assistant can s
 | `--mobile` | A phone: 390 x 844, touch, device scale 3 |
 
 `look` needs Node 18 or newer and a Chrome, Edge or Chromium on the computer (`CHROME_PATH` names another one).
-A page address works too: `npx ozdenui-game look https://example.com/my-game/`.
+A Chrome that stops at its start (its sandbox in Docker or WSL) is started once more with `--no-sandbox`, and a line
+says so. A page address works too: `npx ozdenui-game look https://example.com/my-game/`.
 
 ## A game made with basic.js
 

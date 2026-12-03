@@ -24,7 +24,7 @@ const CONFIG = {
 
     // *** BRAND:
     brandName: "OzdenUI Game",
-    version: "0.1.0", // the version of the package (js/config.js of the main page has it too)
+    version: "0.1.1", // the version of the package (js/config.js of the main page has it too)
 
     // *** PATHS:
     // The root of the site (its main page) from the address of this page: this page is always <site>/handbook/.

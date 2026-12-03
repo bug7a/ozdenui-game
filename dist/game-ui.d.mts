@@ -2,7 +2,7 @@
 
 /*
 
-game-ui.d.mts - OzdenUI Game v0.1.0 (the types for import)
+game-ui.d.mts - OzdenUI Game v0.1.1 (the types for import)
 
 The types of import GameUI from "ozdenui-game" (and import { GameUI }). The declarations are in game-ui.d.ts
 (the types of require() and of the classic script): a reference, so a program with both has them once.

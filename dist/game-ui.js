@@ -2,7 +2,7 @@
 
 /*
 
-game-ui.js - OzdenUI Game v0.1.0 (the bundle)
+game-ui.js - OzdenUI Game v0.1.1 (the bundle)
 
 Menus, pause, settings, a HUD and dialogue boxes for web games, in a layer over the canvas. Mouse, touch,
 keyboard and gamepad on every screen.
@@ -27,7 +27,7 @@ SPDX-License-Identifier: Apache-2.0
     // WHY: where there is no window (Node, server rendering) basic.js can not run; loading the file must still work
     const hasWindow = (typeof window === "object" && window !== null && typeof document === "object");
     const GameUI = hasWindow ? makeGameUI() : {
-        version: "0.1.0",
+        version: "0.1.1",
         bundled: true,
         kit: null,
         attach: function () { throw new Error("GameUI needs a browser"); },
@@ -6629,7 +6629,7 @@ SPDX-License-Identifier: Apache-2.0
 const GameUI = {};
 
 // WHY a literal: dist/game-ui-layer.js has no build step of its own; tools/build.js fails when it is not package.json's
-GameUI.version = "0.1.0";
+GameUI.version = "0.1.1";
 
 // *** NAMED NUMBERS AND NAMES:
 

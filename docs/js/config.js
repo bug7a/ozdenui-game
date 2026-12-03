@@ -32,7 +32,7 @@ const CONFIG = {
     version: "0.1.0",
     // The addresses of the package once it is published (npm and its CDN)
     npmURL: "https://www.npmjs.com/package/ozdenui-game",
-    isOnNpm: false, // true: the npm link of the footer shows (_make-repo.sh --on-npm writes it into the published copy)
+    isOnNpm: true, // true: the npm link of the footer shows (_make-repo.sh --on-npm writes it into the published copy)
     cdnScript: "https://cdn.jsdelivr.net/npm/ozdenui-game@0.1/dist/game-ui.min.js",
     githubURL: "https://github.com/bug7a/ozdenui-game", // the repository ("": not opened yet, the GitHub button is hidden)
 

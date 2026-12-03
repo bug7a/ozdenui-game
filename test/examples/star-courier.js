@@ -432,11 +432,21 @@ const gameOverAndTryAgain = async function (page) {
     await startRunByKeys(page, "Ready!");
     await collectStar(page);
     // WHY the hooks: a meteor that falls by chance on the ship takes long; two hits break a hull of 50
-    await page.evaluate(function () {
+    // WHY the watch: the notice stays a moment only; it is caught when it comes, not by a later look
+    await page.evaluate(function (wanted) {
+        window.__sawHullLow = false;
+        // WHY the body: two elements have the class game-ui-root (the layer and the bundle's page box)
+        new MutationObserver(function () {
+            if (document.body.textContent.includes(wanted)) window.__sawHullLow = true;
+        }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true });
         window.__example.setHull(50);
-        window.__example.dropMeteor();
-    });
-    await until(page, hasText, "Hull low!", "the notice \"Hull low!\" at 25");
+    }, "Hull low!");
+    // WHY again: a meteor dropped on a ship that still flies to its star may miss it
+    for (let i = 0; i < METEOR_TRIES && (await state(page)).hull > 25; i++) {
+        await page.evaluate(function () { window.__example.dropMeteor(); });
+        await wait(METEOR_EVERY_MS);
+    }
+    await until(page, function () { return window.__sawHullLow; }, null, "the notice \"Hull low!\" at 25");
     for (let i = 0; i < METEOR_TRIES && (await state(page)).screen !== "gameover"; i++) {
         await page.evaluate(function () { window.__example.dropMeteor(); });
         await wait(METEOR_EVERY_MS); // WHY: the ship can not be hit for a moment after a hit

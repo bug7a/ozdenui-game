@@ -50,12 +50,17 @@ const standsStill = async function (page) {
     tools.check(after.rotationY === before.rotationY && after.seconds === before.seconds, "the knot or the timer moved under the pause menu");
 };
 
+const MAX_FRAME_SECONDS = 0.05; // examples/three/game.js: a frame counts at most this much
+
 const runsAgain = async function (page, secondsAtPause) {
     await waitFor(page, "paused", false, "the game playing again");
     const before = await read(page, "frames");
     await tools.until(page, function (count) { return window.__example.frames > count + 5; }, before, "the loop of three.js again");
-    const seconds = await read(page, "seconds");
-    tools.check(seconds < secondsAtPause + 1, "the timer counted the pause: " + secondsAtPause + " -> " + seconds);
+    // WHY by the frames: the game counts at most MAX_FRAME_SECONDS a frame; a slow machine (a runner of CI) draws many
+    // frames before this check comes, so a fixed second was too little; the pause itself would be far more
+    const now = await page.evaluate(function () { return { seconds: window.__example.seconds, frames: window.__example.frames }; });
+    const most = secondsAtPause + (now.frames - before) * MAX_FRAME_SECONDS + 0.1;
+    tools.check(now.seconds <= most, "the timer counted the pause: " + secondsAtPause + " -> " + now.seconds + " in " + (now.frames - before) + " frames");
 };
 
 // The rectangle of the visible element of the layer with that text

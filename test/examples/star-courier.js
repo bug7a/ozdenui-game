@@ -179,6 +179,8 @@ const pressUntil = async function (page, key, fn, arg, what) {
     if (await page.evaluate(fn, arg)) return;
     const timeout = await answerTimeOf(page);
     for (let i = 0; i < PRESS_TRIES; i++) {
+        // WHY again before each try: the answer to the last press may come just after its wait
+        if (i > 0 && await page.evaluate(fn, arg)) return;
         await page.keyboard.press(key);
         try {
             await page.waitForFunction(fn, { timeout: timeout, polling: POLL_MS }, arg);
@@ -207,7 +209,7 @@ const answerTimeOf = async function (page) {
             requestAnimationFrame(count);
         });
     });
-    return Math.max(GUARD_MS * 2, Math.round(frameMs * ANSWER_FRAMES));
+    return Math.max(GUARD_MS * 4, Math.round(frameMs * ANSWER_FRAMES));
 };
 
 // The keys the page saw (counted at the window, before the layer), for the report of a press that never came

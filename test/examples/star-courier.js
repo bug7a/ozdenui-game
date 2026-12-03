@@ -126,7 +126,13 @@ const untilScreen = function (page, name) {
 const isPlayingKept = function () {
     const example = window.__example;
     const isPlaying = example.mode === "play" && !example.paused && example.screen === "";
-    if (isPlaying && !window.__playSeen) window.__playSeen = { hull: example.hull, score: example.score, starsTaken: example.starsTaken };
+    if (isPlaying && !window.__playSeen) {
+        const timer = Array.from(document.querySelectorAll(".game-ui-root *")).find(function (element) {
+            return !element.children.length && /^\d\d:\d\d$/.test(element.textContent.trim());
+        });
+        const timerText = timer ? timer.textContent.trim() : null;
+        window.__playSeen = { hull: example.hull, score: example.score, starsTaken: example.starsTaken, timerText: timerText };
+    }
     return isPlaying;
 };
 
@@ -356,7 +362,7 @@ const moveDashAndCollect = async function (page) {
     const before = await state(page);
     const atStart = await page.evaluate(function () { return window.__playSeen; });
     check(atStart && atStart.hull === 100 && atStart.score === 0 && atStart.starsTaken === 0, "a new run: hull 100, score 0: " + JSON.stringify(atStart));
-    check((await layerTexts(page)).includes("00:00"), "the timer shows 00:00");
+    check(atStart.timerText === "00:00", "the timer shows 00:00 at the start: " + atStart.timerText);
     check((await layerTexts(page)).includes(HINTS.keys), "the hint of the keys after a key");
 
     // WHY until a distance, not a time: with a software GPU (the flags of the WebGL examples) a frame takes 100 ms

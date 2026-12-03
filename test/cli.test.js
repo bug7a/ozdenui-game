@@ -298,21 +298,28 @@ if (!fs.existsSync(bundle)) {
 
     // A Chrome whose sandbox can not start (Docker, WSL, Ubuntu 24.04 with a Chrome of its own): a program that stops as
     // that Chrome does, and starts the real one when it gets --no-sandbox. WHY not on Windows: CHROME_PATH must be a program there
-    if (process.platform === "win32") {
-        console.log("# look without a sandbox: not on Windows (the stand-in Chrome is a shell script)");
+    // WHY not as root: look gives --no-sandbox at once to a Chrome of root (Linux), so there is nothing to start again
+    const isRoot = process.platform === "linux" && typeof process.getuid === "function" && process.getuid() === 0;
+    if (process.platform === "win32" || isRoot) {
+        console.log("# look without a sandbox: not on Windows (the stand-in Chrome is a shell script), not as root");
     } else {
         const fakeChrome = path.join(pageFolder, "chrome-without-sandbox.sh");
+        const callsFile = path.join(pageFolder, "chrome-calls.txt");
         fs.writeFileSync(fakeChrome, [
             "#!/bin/sh",
+            "echo \"$*\" >> \"$CHROME_CALLS\"",
             "case \" $* \" in *\" --no-sandbox \"*) exec \"$REAL_CHROME\" \"$@\" ;; esac",
             "echo \"FATAL: No usable sandbox! (the stand-in of the check)\" >&2",
             "exit 1",
         ].join("\n") + "\n");
         fs.chmodSync(fakeChrome, 0o755);
-        const env = Object.assign({}, process.env, { CHROME_PATH: fakeChrome, REAL_CHROME: findBrowser() });
+        const env = Object.assign({}, process.env, { CHROME_PATH: fakeChrome, REAL_CHROME: findBrowser(), CHROME_CALLS: callsFile });
         const unsandboxed = run(["look", layerPage, path.join(pictureFolder, "no-sandbox.png")], ROOT, env);
+        const calls = fs.existsSync(callsFile) ? fs.readFileSync(callsFile, "utf8").trim().split("\n") : [];
+        const sandboxOf = calls.map(function (line) { return / --no-sandbox( |$)/.test(" " + line) ? "without" : "with"; }).join(", ");
         report("look: a Chrome that stops at its start is started again with --no-sandbox, and says so", [
             expect(unsandboxed.code === 0, "exit " + unsandboxed.code + ": " + (unsandboxed.out + unsandboxed.err).trim().split("\n").slice(-4).join(" | ")),
+            expect(sandboxOf === "with, without", "the starts of Chrome (its sandbox): " + (sandboxOf || "none") + " (uid " + (process.getuid ? process.getuid() : "?") + ")"),
             expect(/^look: Chrome stopped at its start \(.*No usable sandbox.*\); started again with --no-sandbox$/m.test(unsandboxed.out), "no note: " + firstLine(unsandboxed.out)),
             expect(/^the layer: found$/m.test(unsandboxed.out), "no \"the layer: found\""),
         ]);

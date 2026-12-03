@@ -3679,17 +3679,22 @@ GameUI.extend(function (ui, core) {
         return !!corners[name] && corners[name].parts.length > 0;
     };
 
-    // The size of the parts of a corner without its scale (offset sizes ignore transforms); the notice is left out
+    // The size of the parts of a corner without its scale; the notice is left out
     // (WHY: it comes and goes, and the parts under it must not grow and shrink with it)
     const contentSizeOf = function (corner) {
+        // WHY the box, not offsetWidth: offset sizes are whole px; a text of a fractional width (the fonts of Windows
+        // and Linux) was a part's px off, times the factor, so the parts of a line came nearer than PART_GAP
+        const scaleNow = ui.scale() * (corner.factor || 1);
         let width = 0;
         let height = 0;
         let count = 0;
         corner.parts.forEach(function (part) {
             const element = part.box.elem;
             if (!element.offsetWidth && !element.offsetHeight) return;
-            width = Math.max(width, element.offsetWidth);
-            height += element.offsetHeight;
+            const box = element.getBoundingClientRect();
+            const isMeasured = (scaleNow > 0 && box.width > 0);
+            width = Math.max(width, isMeasured ? box.width / scaleNow : element.offsetWidth);
+            height += isMeasured ? box.height / scaleNow : element.offsetHeight;
             count++;
         });
         if (count > 1) height += PART_GAP * (count - 1);

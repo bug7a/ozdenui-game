@@ -282,7 +282,8 @@ SPDX-License-Identifier: Apache-2.0
         near(edgesOf(ui, ring).right, MARGIN, PX, "bottom-right: still at the margin");
         near(edgesOf(ui, ring).bottom, MARGIN, PX, "bottom-right: still at the margin (bottom)");
         near(edgesOf(ui, timer).centerX, DESIGN_WIDTH / 2, PX, "top: still centered");
-        near(edgesOf(ui, counter).width, counter.box.elem.offsetWidth * factor, PX, "the chip is that much larger");
+        // WHY + factor / 2: offsetWidth is the width rounded to a whole px (a fractional text on Windows and Linux)
+        near(edgesOf(ui, counter).width, counter.box.elem.offsetWidth * factor, PX + factor / 2, "the chip is that much larger");
     });
 
     test("hud: uiScale: a line of corners grows by one factor, capped so they do not meet, never under 1", function () {

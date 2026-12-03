@@ -25,14 +25,9 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-      - name: Chrome for the tests
-        id: chrome
-        uses: browser-actions/setup-chrome@v2
-      - name: The path of that Chrome for the tests (CHROME_PATH)
-        shell: bash
-        env:
-          INSTALLED_CHROME: ${{ steps.chrome.outputs.chrome-path }}
-        run: echo "CHROME_PATH=$INSTALLED_CHROME" >> "$GITHUB_ENV"
+      # The Google Chrome of the runner (the tests and `look` find it in its usual place). WHY not a Chrome of
+      # browser-actions/setup-chrome: on Ubuntu 24.04 AppArmor stops its sandbox (Chrome crashed at start) and on
+      # macOS it hung for minutes (Network.enable timed out); the Chrome of the runner is the Chrome of a user.
       - name: Install
         run: npm ci
       - name: dist/ is up to date with kit/ and src/

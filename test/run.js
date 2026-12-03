@@ -289,8 +289,9 @@ const WAIT_FOR_POLL_MS = 50;
 const KEY_HOLD_MS = 30;
 // WHY software WebGL: the same pictures on every machine, and a CI without a GPU (three.js, PixiJS)
 const EXAMPLE_CHROME_ARGS = ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"];
-// WHY: messages of the browser's GPU process, not of the page (a software GL tells that a picture read its pixels)
-const BROWSER_NOISE = /GL Driver Message|GPU stall due to ReadPixels|Automatic fallback to software WebGL/;
+// WHY: messages of the browser's GPU process, not of the page (a software GL tells that a picture read its pixels;
+// on Windows, ANGLE's SwiftShader warns about a blit of Phaser 4 that a real GPU draws without a word)
+const BROWSER_NOISE = /GL Driver Message|GPU stall due to ReadPixels|Automatic fallback to software WebGL|glBlitFramebufferANGLE: Blit feedback loop/;
 const PLAY_EXPORT = /\bexports\.play\s*=|module\.exports\s*=\s*\{[^}]*\bplay\b/;
 
 // The play files: test/examples/<name>.js that export play (a "_" file is a helper of the plays)

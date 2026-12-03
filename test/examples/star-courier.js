@@ -171,18 +171,79 @@ const press = async function (page, key) {
 
 // A key pressed again (at most PRESS_TRIES times) until fn(arg) is true in the page: a player presses again when
 // nothing happened. WHY: with a software GPU a frame takes 100 ms, and a press in the first 200 ms of a screen is
-// ignored on purpose (GameUI.PRESS_GUARD_MS); a second each (GUARD_MS * 4): the runners of CI are slower still
+// ignored on purpose (GameUI.PRESS_GUARD_MS)
 const pressUntil = async function (page, key, fn, arg, what) {
+    await watchKeys(page);
+    // WHY: on a slow machine the page may be there already (a dialogue typed its page to the end by itself before
+    // Enter came); a press then went one step too far (Enter on Ready!: the run started). A player would not press.
+    if (await page.evaluate(fn, arg)) return;
+    const timeout = await answerTimeOf(page);
     for (let i = 0; i < PRESS_TRIES; i++) {
         await page.keyboard.press(key);
         try {
-            await page.waitForFunction(fn, { timeout: GUARD_MS * 4, polling: POLL_MS }, arg);
+            await page.waitForFunction(fn, { timeout: timeout, polling: POLL_MS }, arg);
             return;
         } catch (error) {
             // WHY: nothing happened yet; the player presses again
         }
     }
-    throw new Error("never came after " + PRESS_TRIES + " presses of " + key + ": " + what);
+    throw new Error("never came after " + PRESS_TRIES + " presses of " + key + ": " + what + " " + (await pageReport(page)));
+};
+
+// How long a press may take to show, from the frames of the page now: ANSWER_FRAMES frames, at least GUARD_MS * 2.
+// WHY: the Windows runner of CI drew 6 frames a second; a fixed second was too short, and the press made again
+// went one step too far (Enter on the whole page, then Enter again on Ready!: the run had started)
+const ANSWER_FRAMES = 12;
+const answerTimeOf = async function (page) {
+    const frameMs = await page.evaluate(function () {
+        return new Promise(function (resolve) {
+            const startedAt = performance.now();
+            let frames = 0;
+            const count = function () {
+                frames++;
+                if (frames < 5) requestAnimationFrame(count);
+                else resolve((performance.now() - startedAt) / frames);
+            };
+            requestAnimationFrame(count);
+        });
+    });
+    return Math.max(GUARD_MS * 2, Math.round(frameMs * ANSWER_FRAMES));
+};
+
+// The keys the page saw (counted at the window, before the layer), for the report of a press that never came
+const watchKeys = function (page) {
+    return page.evaluate(function () {
+        if (window.__keysSeen) return;
+        window.__keysSeen = [];
+        ["keydown", "keyup"].forEach(function (type) {
+            window.addEventListener(type, function (event) {
+                window.__keysSeen.push(type[3] + ":" + event.key + (event.defaultPrevented ? "!" : "") + "@" + Math.round(performance.now()));
+                if (window.__keysSeen.length > 12) window.__keysSeen.shift();
+            }, true);
+        });
+    });
+};
+
+// WHY: a press that never came on a slow runner of CI is found only from what the page was doing then
+const pageReport = function (page) {
+    return page.evaluate(function () {
+        return new Promise(function (resolve) {
+            let frames = 0;
+            const count = function () { frames++; if (frames < 1000) requestAnimationFrame(count); };
+            requestAnimationFrame(count);
+            setTimeout(function () {
+                const layer = document.querySelector(".game-ui-root");
+                const active = document.activeElement;
+                resolve(JSON.stringify({
+                    screen: window.__example.screen, mode: window.__example.mode, paused: window.__example.paused,
+                    focused: active ? (active.tagName + " " + active.textContent.trim().slice(0, 30)) : null,
+                    hasFocus: document.hasFocus(), visibility: document.visibilityState,
+                    layerClass: layer ? layer.className : null, framesIn500ms: frames, keys: window.__keysSeen,
+                    now: Math.round(performance.now()),
+                }));
+            }, 500);
+        });
+    });
 };
 
 // The same for a click on a text of the layer
@@ -190,7 +251,7 @@ const clickUntil = async function (page, text, fn, arg, what) {
     for (let i = 0; i < PRESS_TRIES; i++) {
         await clickText(page, text);
         try {
-            await page.waitForFunction(fn, { timeout: GUARD_MS * 4, polling: POLL_MS }, arg);
+            await page.waitForFunction(fn, { timeout: await answerTimeOf(page), polling: POLL_MS }, arg);
             return;
         } catch (error) {
             // WHY: nothing happened yet; the player clicks again

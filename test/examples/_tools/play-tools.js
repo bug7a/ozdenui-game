@@ -45,7 +45,7 @@ const SETTLE_MS = 300; // WHY: a screen fades in (GameUI.FADE_SECONDS) and a but
 // WHY: Chrome 137+ gives no software WebGL by itself; a machine without a GPU (CI, a VM) needs SwiftShader allowed
 const WEBGL_ARGS = ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"];
 // WHY: messages of the browser's GPU process, not of the page (a software GL tells that a screenshot read its pixels)
-const BROWSER_NOISE = /GL Driver Message|GPU stall due to ReadPixels|Automatic fallback to software WebGL|glBlitFramebufferANGLE: Blit feedback loop/;
+const BROWSER_NOISE = /GL Driver Message|GPU stall due to ReadPixels|Automatic fallback to software WebGL|glBlitFramebuffer(ANGLE)?: Blit feedback loop/;
 
 // The fake pad of the page: navigator.getGamepads gives it (the "standard" mapping, 17 buttons, 4 axes)
 const installFakePad = function () {

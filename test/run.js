@@ -296,10 +296,12 @@ const openPage = async function (opener) {
     return page;
 };
 
-const EXAMPLE_CHROME_ARGS = ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"];
+// WHY --disable-accelerated-2d-canvas: with SwiftShader a 2D canvas went through the software GPU too: Star Courier
+// (a plain canvas) drew 6 frames a second on the Windows runner of CI, and a key waited 0.3 - 0.8 s for the page
+const EXAMPLE_CHROME_ARGS = ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--disable-accelerated-2d-canvas"];
 // WHY: messages of the browser's GPU process, not of the page (a software GL tells that a picture read its pixels;
-// on Windows, ANGLE's SwiftShader warns about a blit of Phaser 4 that a real GPU draws without a word)
-const BROWSER_NOISE = /GL Driver Message|GPU stall due to ReadPixels|Automatic fallback to software WebGL|glBlitFramebufferANGLE: Blit feedback loop/;
+// on Windows, ANGLE's SwiftShader warns about a blit of Phaser 4 and three.js that a real GPU draws without a word)
+const BROWSER_NOISE = /GL Driver Message|GPU stall due to ReadPixels|Automatic fallback to software WebGL|glBlitFramebuffer(ANGLE)?: Blit feedback loop/;
 const PLAY_EXPORT = /\bexports\.play\s*=|module\.exports\s*=\s*\{[^}]*\bplay\b/;
 
 // The play files: test/examples/<name>.js that export play (a "_" file is a helper of the plays)

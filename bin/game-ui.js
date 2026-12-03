@@ -59,6 +59,7 @@ const DEFAULT_WAIT_SECONDS = 1;
 const ACTION_WAIT_MS = 400;
 const KEY_HOLD_MS = 40;
 const CHROME_CLOSE_MS = 3000;
+const ERROR_TEXT_WAIT_MS = 1000;
 const SHOWN_LINE_LENGTH = 160;
 const LAYER_SCRIPT_NAME = /(^|\/)game-ui(-layer)?(\.min)?\.m?js$/; // a frame of the library: not the line of the game
 const PAD_BUTTONS = ["a", "b", "start", "up", "down", "left", "right"];
@@ -538,6 +539,10 @@ const launchBrowser = function (size, isNoSandbox) {
     const child = spawn(program, args, { stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] });
     let errorText = "";
     child.stderr.on("data", function (chunk) { errorText = (errorText + chunk.toString()).slice(-2000); });
+    const errorEnded = new Promise(function (resolve) {
+        child.stderr.once("close", resolve);
+        child.stderr.once("end", resolve);
+    });
     const exited = new Promise(function (resolve) {
         child.once("exit", resolve);
         child.once("error", function (error) {
@@ -550,6 +555,8 @@ const launchBrowser = function (size, isNoSandbox) {
         connection: connectToBrowser(child),
         program: program,
         errorText: function () { return errorText.trim().split("\n").slice(-3).join(" | "); },
+        // WHY: the pipe of Chrome can fail before its last words on stderr arrive (Linux CI): a note without its reason
+        errorEnded: function (ms) { return Promise.race([errorEnded, new Promise(function (resolve) { setTimeout(resolve, ms); })]); },
         close: async function (connection) {
             if (child.exitCode === null && child.signalCode === null) {
                 connection.send("Browser.close").catch(function () {});
@@ -580,6 +587,7 @@ const startBrowser = async function (size, notes) {
         await browser.connection.send("Browser.getVersion");
         return browser;
     } catch (error) {
+        await browser.errorEnded(ERROR_TEXT_WAIT_MS);
         const detail = browser.errorText();
         await browser.close(browser.connection);
         notes.push("look: Chrome stopped at its start" + (detail ? " (" + detail + ")" : "") + "; started again with --no-sandbox");

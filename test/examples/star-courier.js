@@ -171,12 +171,12 @@ const press = async function (page, key) {
 
 // A key pressed again (at most PRESS_TRIES times) until fn(arg) is true in the page: a player presses again when
 // nothing happened. WHY: with a software GPU a frame takes 100 ms, and a press in the first 200 ms of a screen is
-// ignored on purpose (GameUI.PRESS_GUARD_MS)
+// ignored on purpose (GameUI.PRESS_GUARD_MS); a second each (GUARD_MS * 4): the runners of CI are slower still
 const pressUntil = async function (page, key, fn, arg, what) {
     for (let i = 0; i < PRESS_TRIES; i++) {
         await page.keyboard.press(key);
         try {
-            await page.waitForFunction(fn, { timeout: GUARD_MS * 2, polling: POLL_MS }, arg);
+            await page.waitForFunction(fn, { timeout: GUARD_MS * 4, polling: POLL_MS }, arg);
             return;
         } catch (error) {
             // WHY: nothing happened yet; the player presses again
@@ -190,7 +190,7 @@ const clickUntil = async function (page, text, fn, arg, what) {
     for (let i = 0; i < PRESS_TRIES; i++) {
         await clickText(page, text);
         try {
-            await page.waitForFunction(fn, { timeout: GUARD_MS * 2, polling: POLL_MS }, arg);
+            await page.waitForFunction(fn, { timeout: GUARD_MS * 4, polling: POLL_MS }, arg);
             return;
         } catch (error) {
             // WHY: nothing happened yet; the player clicks again

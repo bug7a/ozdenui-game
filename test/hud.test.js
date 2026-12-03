@@ -288,7 +288,9 @@ SPDX-License-Identifier: Apache-2.0
 
     test("hud: uiScale: a line of corners grows by one factor, capped so they do not meet, never under 1", function () {
         const ui = GameUI.attach(smallCanvas(), { uiScale: "auto" });
-        const bar = ui.hud.bar({ label: "HULL", width: 400 });
+        // WHY 320: with 400 the bar, the counter and the timer of the line did not fit the stage at 1 with the
+        // wider fonts of Linux, and a part never goes under 1 (a test of the cap, not of a full line)
+        const bar = ui.hud.bar({ label: "HULL", width: 320 });
         const counter = ui.hud.counter({ label: "Score", value: 123456 });
         const barScale = scaleOf(cornerOf(bar));
         assert(barScale < GameUI.MAX_UI_FACTOR && barScale > 1, "the line is capped: " + barScale);
@@ -296,7 +298,8 @@ SPDX-License-Identifier: Apache-2.0
         const gapBetween = function (leftPart, rightPart) {
             return (DESIGN_WIDTH - edgesOf(ui, rightPart).right - edgesOf(ui, rightPart).width) - (edgesOf(ui, leftPart).left + edgesOf(ui, leftPart).width);
         };
-        near(gapBetween(bar, counter), PART_GAP, PX, "the bar and the counter: as near as the gap, not nearer");
+        // WHY + 1: the box of a scaled text is snapped to device px (Windows: 12.6)
+        assert(gapBetween(bar, counter) >= PART_GAP - PX && gapBetween(bar, counter) <= PART_GAP + 1, "the bar and the counter: as near as the gap, not nearer: " + gapBetween(bar, counter));
         const timer = ui.hud.timer({ label: "TIME" });
         assert(scaleOf(cornerOf(timer)) < barScale, "a part in the middle of the line: smaller again");
         const sizesOf = function () {

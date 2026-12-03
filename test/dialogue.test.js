@@ -542,7 +542,9 @@ SPDX-License-Identifier: Apache-2.0
         key("Enter");
         equal(choiceButtonsOf(ui).length, 2, "the choices");
         equal(focused(), "Sail", "the first one is focused");
-        await settle();
+        // WHY a wait: the hint fades out, and a slow machine (a runner of CI) is still in the fade after settle()
+        const hintFadedBy = performance.now() + 1500;
+        while (Number(getComputedStyle(partOf(ui, "hint")).opacity) > 0.01 && performance.now() < hintFadedBy) await settle();
         near(Number(getComputedStyle(partOf(ui, "hint")).opacity), 0, 0.01, "no hint with the choices");
         key("ArrowDown");
         equal(focused(), "Wait", "Down");
